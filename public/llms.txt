@@ -1,0 +1,22 @@
+# A Moving Service
+
+> Clear, transparent moving coordination across the United States, Puerto Rico, and Canada. Starting rate of $125/hour with a $250 two-hour booking deposit credited toward the final bill.
+
+## Key Information
+- **Website:** https://amovingservice.com/
+- **Phone:** (415) 214-5474 (`tel:+14152145474`)
+- **Email:** contact@amovingservice.com
+- **Service Area:** Across the United States, Puerto Rico, and Canada
+- **Starting Rate:** $125.00/hour (two-hour minimum)
+- **Booking Deposit:** $250.00 via Stripe Checkout, credited to the final moving bill and fully refundable with 48+ hours' notice
+
+## Core Pages
+- [Home & Pricing Overview](https://amovingservice.com/): Transparent $125/hour rate, how booking works, and frequently asked questions.
+- [Request a Quote](https://amovingservice.com/quote): Share move date, size, origin, destination, and preferred call window.
+- [Book a Move](https://amovingservice.com/book): Reserve your move window online with a $250 refundable deposit (subject to staff availability approval).
+- [Contact](https://amovingservice.com/contact): Direct phone and email support.
+- [Booking Terms](https://amovingservice.com/terms): Rates, deposit policy, availability approval, and 48-hour cancellation refund policy.
+- [Privacy Policy](https://amovingservice.com/privacy): How customer move records and Stripe checkout payments are handled.
+
+## Optional
+- [Full Reference](https://amovingservice.com/llms-full.txt): Detailed service terms, pricing rules, and FAQs for AI assistants.

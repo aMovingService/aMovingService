@@ -49,6 +49,15 @@
         ]
       },
       {
+        "source": "/",
+        "headers": [
+          {
+            "key": "Link",
+            "value": "</llms.txt>; rel=\"describedby\"; type=\"text/markdown\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+          }
+        ]
+      },
+      {
         "source": "/admin",
         "headers": [
           { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
