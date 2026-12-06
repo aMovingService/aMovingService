@@ -1,0 +1,24 @@
+# A Moving Service — Full Reference
+
+## Overview
+A Moving Service provides residential and commercial moving coordination across the United States, Puerto Rico, and Canada. Customers can request a free planning call or reserve a moving window online through a private customer account.
+
+## Pricing & Deposit Policy
+- **Hourly Labor Rate:** $125.00 per hour (2-hour minimum).
+- **Booking Deposit:** $250.00 (represents the two-hour minimum).
+- **Deposit Credit:** Credited 100% toward the final moving bill.
+- **Refund Policy:** Fully refundable with at least 48 hours' notice before the scheduled move. Nonrefundable within 48 hours of the scheduled move.
+- **Availability Review:** Completing Stripe Checkout places the booking in pending availability approval until staff confirms crew and truck availability for the requested date and arrival window.
+
+## Move Sizes Supported
+- Studio
+- One-bedroom
+- Two-bedroom
+- Three-bedroom
+- Four+ bedrooms
+- Commercial / office moves
+
+## Contact
+- **Phone:** (415) 214-5474
+- **Email:** contact@amovingservice.com
+- **Web:** https://amovingservice.com/contact
