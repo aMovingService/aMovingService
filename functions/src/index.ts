@@ -33,12 +33,16 @@ function bookingRef(uid: string, bookingId: string) {
 async function createStaffNotification(id: string, title: string, message: string) {
   const reference = db.collection("staffNotifications").doc(id);
   if ((await reference.get()).exists) return;
-  await reference.set({
+  await reference.set(staffNotificationData(title, message));
+}
+
+function staffNotificationData(title: string, message: string) {
+  return {
     schemaVersion: 1,
     title,
     message,
     createdAt: FieldValue.serverTimestamp()
-  });
+  };
 }
 
 function checkoutIntegrationIdentifier(bookingId: string) {
@@ -304,51 +308,61 @@ export const stripeWebhook = onRequest(
     const session = event.data.object as Stripe.Checkout.Session;
     const bookingId = session.metadata?.bookingId;
     const firebaseUid = session.metadata?.firebaseUid;
-    if (!bookingId || !firebaseUid) {
+    const paid = (event.type === "checkout.session.completed" ||
+      event.type === "checkout.session.async_payment_succeeded") && session.payment_status === "paid";
+    const failed = event.type === "checkout.session.async_payment_failed";
+    const expired = event.type === "checkout.session.expired";
+    if (!bookingId || !firebaseUid || !(paid || failed || expired)) {
       response.status(200).send("Ignored");
       return;
     }
 
     const reference = bookingRef(firebaseUid, bookingId);
-    if (
-      (event.type === "checkout.session.completed" ||
-        event.type === "checkout.session.async_payment_succeeded") &&
-      session.payment_status !== "unpaid"
-    ) {
-      await reference.set({
-        status: "pending_availability_approval",
-        paymentStatus: "paid",
-        stripeCheckoutSessionId: session.id,
-        stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : null,
-        stripeEventId: event.id,
-        paidAt: FieldValue.serverTimestamp(),
-        updatedAt: FieldValue.serverTimestamp()
-      }, { merge: true });
-      await createStaffNotification(
-        `booking-paid-${firebaseUid}-${bookingId}`,
-        "Deposit paid — availability review needed",
-        "A paid booking is awaiting your availability decision."
-      );
-    }
+    await db.runTransaction(async transaction => {
+      const booking = (await transaction.get(reference)).data();
+      if (!booking || booking.checkoutSessionId !== session.id) return;
 
-    if (event.type === "checkout.session.async_payment_failed") {
-      await reference.set({
-        status: "payment_failed",
-        paymentStatus: "failed",
-        stripeCheckoutSessionId: session.id,
-        stripeEventId: event.id,
-        updatedAt: FieldValue.serverTimestamp()
-      }, { merge: true });
-    }
+      const awaitingPayment = booking.status === "awaiting_payment" && booking.paymentStatus === "unpaid";
+      if (!paid) {
+        if (!awaitingPayment) return;
+        transaction.update(reference, {
+          status: failed ? "payment_failed" : "payment_expired",
+          paymentStatus: failed ? "failed" : "expired",
+          ...(failed ? { stripeCheckoutSessionId: session.id } : {}),
+          stripeEventId: event.id,
+          updatedAt: FieldValue.serverTimestamp()
+        });
+        return;
+      }
 
-    if (event.type === "checkout.session.expired") {
-      await reference.set({
-        status: "payment_expired",
-        paymentStatus: "expired",
-        stripeEventId: event.id,
-        updatedAt: FieldValue.serverTimestamp()
-      }, { merge: true });
-    }
+      // A late success can resolve a failed payment, but cannot reopen a staff decision.
+      const canMarkPaid = awaitingPayment ||
+        (booking.status === "payment_failed" && booking.paymentStatus === "failed") ||
+        (booking.status === "payment_expired" && booking.paymentStatus === "expired");
+      const awaitingStaff = booking.status === "pending_availability_approval" && booking.paymentStatus === "paid";
+      if (!canMarkPaid && !awaitingStaff) return;
+
+      const alert = db.collection("staffNotifications").doc(`booking-paid-${firebaseUid}-${bookingId}`);
+      const existingAlert = await transaction.get(alert);
+      if (canMarkPaid) {
+        const now = FieldValue.serverTimestamp();
+        transaction.update(reference, {
+          status: "pending_availability_approval",
+          paymentStatus: "paid",
+          stripeCheckoutSessionId: session.id,
+          stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : null,
+          stripeEventId: event.id,
+          paidAt: now,
+          updatedAt: now
+        });
+      }
+      if (!existingAlert.exists) {
+        transaction.create(alert, staffNotificationData(
+          "Deposit paid — availability review needed",
+          "A paid booking is awaiting your availability decision."
+        ));
+      }
+    });
 
     response.status(200).send("OK");
   }
