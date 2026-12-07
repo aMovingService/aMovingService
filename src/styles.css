@@ -637,6 +637,12 @@ h2 {
 .admin-bookings h2 { margin-bottom: 18px; font-size: clamp(29px, 4vw, 42px); }
 .admin-bookings .record-list li { align-items: center; background: #e9e5da; }
 .admin-bookings small { display: block; margin-top: 5px; color: rgba(16, 42, 67, 0.7); }
+.staff-alert-body { width: 100%; min-width: 0; }
+.staff-quote { margin-top: 12px; }
+.staff-quote p { margin-top: 12px; }
+.staff-quote__details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 14px; margin: 14px 0 0; }
+.staff-quote__details dt { font-weight: 700; }
+.staff-quote__details dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .admin-booking-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .admin-booking-actions .button { margin: 0; }
 
