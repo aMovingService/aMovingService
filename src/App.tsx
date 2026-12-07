@@ -17,6 +17,7 @@ import {
   collectionGroup,
   doc,
   getDoc,
+  getDocFromServer,
   limit,
   onSnapshot,
   orderBy,
@@ -28,6 +29,7 @@ import {
 } from "@firebase/firestore";
 import { httpsCallable } from "@firebase/functions";
 import { auth, db, firebaseEnabled, functions, googleProvider } from "./firebase";
+import { quotePathForAlert } from "./staff-quote";
 
 const site = {
   name: "A Moving Service",
@@ -51,6 +53,10 @@ type MoveForm = {
 type RecordItem = { id: string; status?: string; paymentStatus?: string; moveDate?: { toDate?: () => Date } };
 type StaffBooking = RecordItem & { ownerUid: string; fullName?: string; origin?: string; destination?: string; arrivalWindow?: string };
 type StaffAlert = { id: string; title?: string; message?: string; createdAt?: { toDate?: () => Date } };
+type StaffQuote = {
+  fullName?: string; email?: string; phone?: string; moveDate?: { toDate?: () => Date };
+  moveSize?: string; origin?: string; destination?: string; preferredCallWindow?: string; details?: string;
+};
 const blankMove: MoveForm = { fullName: "", email: "", phone: "", password: "", moveDate: "", moveSize: "unknown", origin: "", destination: "", details: "", callWindow: "", arrivalWindow: "" };
 
 function ArrowUpRight() { return <svg aria-hidden="true" viewBox="0 0 24 24" className="icon icon-arrow"><path d="M5 19 19 5M8 5h11v11" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" /></svg>; }
@@ -239,6 +245,51 @@ function Settings({ user }: { user: User | null }) {
   return <><Header user={user} /><main className="account-page shell settings-page" id="main-content"><div className="account-heading"><p className="eyebrow">Settings</p><h1>Manage your account.</h1><p>Review the details and security tools connected to your account.</p></div><section className="settings-card"><h2>Profile</h2><dl><div><dt>Name</dt><dd>{user.displayName || "Not provided"}</dd></div><div><dt>Email</dt><dd>{user.email || "Not provided"}</dd></div><div><dt>Email status</dt><dd>{user.emailVerified ? "Verified" : "Verification needed"}</dd></div></dl>{!user.emailVerified && <button className="button button-outline" type="button" onClick={() => sendEmailVerification(user).then(() => setStatus("Verification email sent. Check your inbox, then refresh this page.")).catch(() => setStatus("We could not send a verification email. Please try again later."))}>Send verification email</button>}</section><section className="settings-card"><h2>Security</h2><p>Use a unique password and keep your email account secure. Google accounts are managed through Google.</p><button className="button button-outline" type="button" onClick={sendReset}>Send password-reset email</button></section><section className="settings-card"><h2>Your move workspace</h2><p>Review quote requests, bookings, and availability updates from one private account.</p><a className="button button-primary" href="/moves">View my moves <ArrowUpRight /></a></section>{status && <p className="form-status form-status--page" role="status">{status}</p>}</main><Footer /></>;
 }
 
+function StaffQuoteDetails({ path }: { path: string }) {
+  const [open, setOpen] = useState(false);
+  const [state, setState] = useState<
+    { status: "loading" | "missing" | "error" } | { status: "ready"; quote: StaffQuote }
+  >({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!open || !db) return;
+    let active = true;
+    void getDocFromServer(doc(db, path)).then((snapshot) => {
+      if (!active) return;
+      setState(snapshot.exists() ? { status: "ready", quote: snapshot.data() as StaffQuote } : { status: "missing" });
+    }).catch(() => { if (active) setState({ status: "error" }); });
+    return () => { active = false; };
+  }, [attempt, open, path]);
+
+  const toggle = () => {
+    setState({ status: "loading" });
+    setOpen(!open);
+  };
+  return <div className="staff-quote">
+    <button className="button button-small button-outline" type="button" onClick={toggle} aria-expanded={open}>
+      {open ? "Hide quote" : "View quote"}
+    </button>
+    {open && state.status === "loading" && <p role="status">Loading quote…</p>}
+    {open && state.status === "missing" && <p role="status">This quote is no longer on file.</p>}
+    {open && state.status === "error" && <p role="status">Could not load the quote. <button type="button" className="text-button" onClick={() => {
+      setState({ status: "loading" });
+      setAttempt((value) => value + 1);
+    }}>Try again</button></p>}
+    {open && state.status === "ready" && <dl className="staff-quote__details">
+      <dt>Name</dt><dd>{state.quote.fullName || "Not provided"}</dd>
+      <dt>Email</dt><dd>{state.quote.email || "Not provided"}</dd>
+      <dt>Phone</dt><dd>{state.quote.phone || "Not provided"}</dd>
+      <dt>Preferred call window</dt><dd>{state.quote.preferredCallWindow || "Not provided"}</dd>
+      <dt>Move date</dt><dd>{state.quote.moveDate?.toDate?.().toLocaleDateString() ?? "Not provided"}</dd>
+      <dt>Move size</dt><dd>{state.quote.moveSize || "Not provided"}</dd>
+      <dt>Pickup</dt><dd>{state.quote.origin || "Not provided"}</dd>
+      <dt>Destination</dt><dd>{state.quote.destination || "Not provided"}</dd>
+      <dt>Notes</dt><dd>{state.quote.details || "None provided"}</dd>
+    </dl>}
+  </div>;
+}
+
 function Admin() {
   const user = useUser();
   const [error, setError] = useState("");
@@ -282,7 +333,10 @@ function Admin() {
   const displayDate = (booking: StaffBooking) => booking.moveDate?.toDate?.().toLocaleDateString() ?? "Move date pending";
 
   const moveApprovals = (
-    <><section className="admin-bookings admin-alerts"><h2>Recent activity</h2>{alerts.length ? <ul className="record-list">{alerts.map((alert) => <li key={alert.id}><div><strong>{alert.title ?? "New activity"}</strong><small>{alert.message ?? "There is a new update in your move workspace."}{alert.createdAt?.toDate ? ` · ${alert.createdAt.toDate().toLocaleString()}` : ""}</small></div></li>)}</ul> : <p>New quote requests and paid bookings will appear here.</p>}</section><section className="admin-bookings"><h2>Pending availability approval</h2>{bookings.length ? <ul className="record-list">{bookings.map((booking) => <li key={booking.id}><div><strong>{booking.fullName ?? "Customer"} · {displayDate(booking)}</strong><small>{booking.origin ?? "Origin"} → {booking.destination ?? "Destination"} · {booking.arrivalWindow ?? "Arrival window pending"}</small></div><span className="admin-booking-actions"><button className="button button-small button-primary" onClick={() => review(booking, "approved")} type="button">Approve</button><button className="button button-small button-outline" onClick={() => review(booking, "declined")} type="button">Decline</button></span></li>)}</ul> : <p>No paid bookings are awaiting review.</p>}</section></>
+    <><section className="admin-bookings admin-alerts"><h2>Recent activity</h2>{alerts.length ? <ul className="record-list">{alerts.map((alert) => {
+      const quotePath = quotePathForAlert(alert.id);
+      return <li key={alert.id}><div className="staff-alert-body"><strong>{alert.title ?? "New activity"}</strong><small>{alert.message ?? "There is a new update in your move workspace."}{alert.createdAt?.toDate ? ` · ${alert.createdAt.toDate().toLocaleString()}` : ""}</small>{quotePath && user && <StaffQuoteDetails key={`${user.uid}:${alert.id}`} path={quotePath} />}</div></li>;
+    })}</ul> : <p>New quote requests and paid bookings will appear here.</p>}</section><section className="admin-bookings"><h2>Pending availability approval</h2>{bookings.length ? <ul className="record-list">{bookings.map((booking) => <li key={booking.id}><div><strong>{booking.fullName ?? "Customer"} · {displayDate(booking)}</strong><small>{booking.origin ?? "Origin"} → {booking.destination ?? "Destination"} · {booking.arrivalWindow ?? "Arrival window pending"}</small></div><span className="admin-booking-actions"><button className="button button-small button-primary" onClick={() => review(booking, "approved")} type="button">Approve</button><button className="button button-small button-outline" onClick={() => review(booking, "declined")} type="button">Decline</button></span></li>)}</ul> : <p>No paid bookings are awaiting review.</p>}</section></>
   );
   const adminContent = isAdmin && user ? (
     <NewsletterAdminTabs user={user} region="us-west2" mainLabel="Move approvals">
