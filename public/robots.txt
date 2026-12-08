@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-# Cloudflare Content Signals — permit AI search citations without unrestricted training
+# Cloudflare Content Signals allow search, AI input, and AI training.
 Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
 Sitemap: https://amovingservice.com/sitemap.xml
