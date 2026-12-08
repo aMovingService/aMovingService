@@ -1,4 +1,5 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "@firebase/app";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "@firebase/app-check";
 import {
   browserLocalPersistence,
   getAuth,
@@ -33,6 +34,17 @@ let googleProvider: GoogleAuthProvider | undefined;
 
 if (hasFirebaseConfiguration) {
   app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  const appCheckSiteKey = import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY;
+  const appCheckHosts = [
+    "amovingservice.com", "www.amovingservice.com",
+    "amovingservice-web-2026.web.app", "amovingservice-web-2026.firebaseapp.com"
+  ];
+  if (appCheckSiteKey && appCheckHosts.includes(window.location.hostname)) {
+    initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
+      isTokenAutoRefreshEnabled: true
+    });
+  }
   auth = getAuth(app);
   // Customer accounts remain available on the device until the customer signs
   // out. Firestore Rules, not browser persistence, protect private records.

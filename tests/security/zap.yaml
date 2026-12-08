@@ -1,0 +1,31 @@
+env:
+  contexts:
+    - name: local-hosting
+      urls: ["http://127.0.0.1:5505"]
+      includePaths: ['http://127\.0\.0\.1:5505/.*']
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: false
+jobs:
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+  - type: requestor
+    requests:
+      - { url: "http://127.0.0.1:5505/", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:5505/book", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:5505/quote", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:5505/admin", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:5505/login", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:5505/robots.txt", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:5505/.well-known/security.txt", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:5505/.well-known/ams-unknown", method: GET, responseCode: 404 }
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /tmp
+      reportFile: ams-zap-raw

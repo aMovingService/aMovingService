@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fc from "fast-check";
 import { initializeApp } from "@firebase/app";
 import {
   collectionGroup, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore,
@@ -24,6 +25,7 @@ const owner = client("owner", { sub: uid, email, email_verified: true });
 const other = client("other", { sub: "other-user", email: "other@example.test", email_verified: true });
 const staff = client("staff", { sub: "staff-user", email: "staff@example.test", email_verified: true, staff: true });
 const unverified = client("unverified", { sub: "unverified-user", email: "staff@example.test", email_verified: false, staff: true });
+const unverifiedOwner = client("unverified-owner", { sub: uid, email, email_verified: false });
 const guest = client("guest");
 const denied = { code: "permission-denied" };
 const customerPath = `customers/${uid}`;
@@ -48,6 +50,47 @@ try {
   for (const db of [owner, staff]) assert((await getDoc(doc(db, quotePath))).exists());
   for (const db of [guest, other, unverified]) await assert.rejects(getDoc(doc(db, quotePath)), denied);
   await assert.rejects(updateDoc(doc(owner, quotePath), { status: "confirmed" }), denied);
+
+  const { preferredCallWindow, submittedAt, ...move } = quote;
+  const booking = {
+    ...move, arrivalWindow: "morning", paymentStatus: "unpaid", status: "awaiting_payment",
+    hourlyRateCents: 12500, depositCents: 25000, updatedAt: serverTimestamp(),
+  };
+  const bookingDraftPath = `${customerPath}/bookingRequests/draft`;
+  await setDoc(doc(owner, bookingDraftPath), booking);
+  for (const db of [owner, staff]) assert((await getDoc(doc(db, bookingDraftPath))).exists());
+  for (const db of [guest, other, unverified]) await assert.rejects(getDoc(doc(db, bookingDraftPath)), denied);
+  await assert.rejects(setDoc(doc(unverifiedOwner, bookingDraftPath + "-unverified"), booking), denied);
+  await assert.rejects(updateDoc(doc(owner, bookingDraftPath), { paymentStatus: "paid" }), denied);
+
+  const fields = fc.constantFrom("fullName", "origin", "destination", "phone", "details");
+  const limits = { fullName: [1, 120], origin: [1, 160], destination: [1, 160], phone: [7, 32], details: [0, 4000] };
+  let variant = 0;
+  await fc.assert(fc.asyncProperty(fields, fc.boolean(), fc.boolean(), async (field, forBooking, overLimit) => {
+    const [min, max] = limits[field];
+    const path = forBooking ? bookingDraftPath : quotePath;
+    const data = forBooking ? booking : quote;
+    const validLength = overLimit ? max : min;
+    await setDoc(doc(owner, path + "-boundary-" + variant++), { ...data, [field]: "x".repeat(validLength) });
+    const invalidValue = overLimit ? "x".repeat(max + 1) : min ? "x".repeat(min - 1) : null;
+    await assert.rejects(setDoc(doc(owner, path + "-boundary-" + variant++), { ...data, [field]: invalidValue }), denied);
+  }), { seed: 3203, numRuns: 24 });
+
+  for (const mutation of [
+    { hourlyRateCents: 1 }, { depositCents: 0 }, { paymentStatus: "paid" },
+    { stripePaymentIntentId: "test" }, { arrivalWindow: "overnight" }, { details: {} },
+  ]) {
+    await assert.rejects(setDoc(doc(owner, bookingDraftPath + "-invalid-" + variant++), { ...booking, ...mutation }), denied);
+  }
+  const profile = {
+    schemaVersion: 1, uid, email, fullName: "Test customer", phone: "5550100000",
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  };
+  await setDoc(doc(owner, customerPath), profile);
+  await assert.rejects(getDoc(doc(other, customerPath)), denied);
+  await assert.rejects(updateDoc(doc(owner, customerPath), { staff: true, updatedAt: serverTimestamp() }), denied);
+  await assert.rejects(setDoc(doc(owner, "staffNotifications/test"), { title: "test" }), denied);
+  await assert.rejects(getDocs(collectionGroup(owner, "staffNotifications")), denied);
 
   for (const [path, status] of [[bookingPath, "pending_availability_approval"], [bookingPath + "-closed", "confirmed"]]) {
     const response = await fetch(`http://${host[0]}/v1/projects/${project}/databases/(default)/documents/${path}`, {

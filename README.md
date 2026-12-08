@@ -113,3 +113,65 @@ the signed webhook are both live.
 - Billing approval for the Firebase server component and Stripe webhook
 - Stripe secret and webhook signing secrets entered directly into a server-side
   secret manager, never pasted into source control
+
+## Security tests
+
+The `validate` check runs on PRs and on `main`. It builds the site with demo
+Firebase settings, runs browser smoke tests with off-origin traffic blocked,
+checks dependency advisories, and runs Firestore and Functions tests against a
+loopback emulator. To run the same checks locally with Node 22, Java 21 and
+Playwright Chromium:
+
+```sh
+npm ci
+npm --prefix functions ci
+npx playwright install chromium
+npm run check
+npm --prefix functions run build
+node --test tests/*.test.mjs
+VITE_FIREBASE_API_KEY=demo-api-key VITE_FIREBASE_AUTH_DOMAIN=demo-ams-ci.firebaseapp.com \
+  VITE_FIREBASE_PROJECT_ID=demo-ams-ci VITE_FIREBASE_APP_ID=1:1234567890:web:demo npm run build
+npx -y firebase-tools@15.38.1 emulators:exec --only hosting,firestore --project demo-ams-ci \
+  'node scripts/check-release.mjs http://127.0.0.1:5505 --compare-build && node tests/hosting-browser.mjs && node tests/firestore-rules.mjs && node --test functions/tests/*.test.mjs'
+```
+
+| Surface | Coverage |
+| --- | --- |
+| Public pages, booking, quotes, login, staff portal and discovery | Browser navigation and signed-out access, no-JavaScript homepage, Hosting headers and status codes |
+| Customer profiles, quote and booking inputs, staff alerts and booking queue | Firestore ownership, verified-email and staff claims, bounded fields, immutable payment data and denied client writes |
+| Booking checkout and availability callables | Authorization, seeded malformed-input and field-boundary checks, and rejection before any Stripe request |
+| Stripe and SES endpoints and background workers | Signed synthetic event fixtures, rejected unsigned requests, payment-state transitions, and email retry and suppression rules |
+| Source, dependencies and Git history | GitHub CodeQL, npm audit, GitHub secret scanning and push protection, and a scheduled fully redacted Gitleaks scan |
+
+The callable tests invoke Firebase handlers locally with synthetic Auth claims.
+The handlers use Firebase's callable protocol and the webhooks use Stripe and
+SNS event schemas. There is no site-owned REST surface to fuzz with RESTler or
+Schemathesis. The newsletter's independent Functions codebase has its own
+tests, and real Google sign-in, Stripe payments and email delivery are outside
+this repository's CI.
+
+The **Scheduled security review** runs weekly on `main` and can be run
+manually from Actions. ZAP only makes the eight loopback GET requests in
+`tests/security/zap.yaml`. It runs passive rules, with no spider or active
+scanner. Run it locally using the pinned ZAP version and the Hosting-only
+emulator, then pass its JSON output to `tests/security/summarize-zap.mjs`.
+Use the downloadable JSON and Markdown for triage. The reports contain only
+rule IDs, severity, confidence and instance counts. Raw reports and secret
+scan output are excluded. A high-severity ZAP alert with medium or higher
+confidence fails the scheduled check. Confirm findings against the local
+build before opening an issue, and use GitHub private vulnerability reporting
+for sensitive results. Deterministic test failures and high or critical npm
+advisories fail the required PR check. A failing seeded property prints its
+seed and shrink path for local reproduction.
+
+## App Check monitoring
+
+The website build uses `VITE_FIREBASE_APP_CHECK_SITE_KEY`, a public reCAPTCHA
+Enterprise site key. The SDK initializes only on the four production web
+hosts listed in `src/firebase.ts`. Local builds and Hosting preview channels
+do not need a key. Firestore and Firebase Authentication collect App Check
+metrics in monitoring mode. Cloud Functions callable token verification is
+visible in Cloud Logging under `firebase-log-type=callable-request-verification`.
+Keep enforcement off until the production metrics cover signed-in customer
+and staff workflows. Use the Firebase Console under **App Check** to review
+verified and unverified request counts.

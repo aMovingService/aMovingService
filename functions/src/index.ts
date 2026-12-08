@@ -169,12 +169,12 @@ export const reviewBookingAvailability = onCall({ region: REGION }, async (reque
     throw new HttpsError("permission-denied", "Staff access is required.");
   }
 
-  const { uid, bookingId, decision } = request.data as ReviewInput;
+  const { uid, bookingId, decision } = (request.data ?? {}) as ReviewInput;
   if (
     typeof uid !== "string" ||
     !/^[A-Za-z0-9_-]{1,128}$/.test(uid) ||
     typeof bookingId !== "string" ||
-    !/^[A-Za-z0-9_-]{20,}$/.test(bookingId) ||
+    !/^[A-Za-z0-9_-]{20,128}$/.test(bookingId) ||
     (decision !== "approved" && decision !== "declined")
   ) {
     throw new HttpsError("invalid-argument", "A valid booking and availability decision are required.");
@@ -204,8 +204,8 @@ export const createCheckoutSession = onCall(
       throw new HttpsError("unauthenticated", "Verify your email before paying a booking deposit.");
     }
 
-    const { bookingId } = request.data as CheckoutInput;
-    if (typeof bookingId !== "string" || !/^[A-Za-z0-9_-]{20,}$/.test(bookingId)) {
+    const { bookingId } = (request.data ?? {}) as CheckoutInput;
+    if (typeof bookingId !== "string" || !/^[A-Za-z0-9_-]{20,128}$/.test(bookingId)) {
       throw new HttpsError("invalid-argument", "A valid booking request is required.");
     }
 
