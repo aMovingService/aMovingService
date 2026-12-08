@@ -359,6 +359,13 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // The dashboard queries the bookingRequests collection group. Staff
+    // already have document-level access and can only list pending reviews here.
+    match /{parent=**}/bookingRequests/{bookingId} {
+      allow list: if isStaff()
+        && resource.data.status == 'pending_availability_approval';
+    }
+
     match /staffNotifications/{notificationId} {
       // Alerts are an internal, staff-only activity stream. The trusted
       // Firebase Functions service is the only writer and bypasses rules.

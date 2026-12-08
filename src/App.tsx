@@ -297,6 +297,9 @@ function Admin() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [bookings, setBookings] = useState<StaffBooking[]>([]);
   const [alerts, setAlerts] = useState<StaffAlert[]>([]);
+  const [bookingState, setBookingState] = useState<"loading" | "ready" | "error">("loading");
+  const [alertState, setAlertState] = useState<"loading" | "ready" | "error">("loading");
+  const [reloadLists, setReloadLists] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -313,17 +316,21 @@ function Admin() {
 
   useEffect(() => {
     if (!isStaffMember || !db) return;
+    setBookingState("loading");
     return onSnapshot(query(collectionGroup(db, "bookingRequests"), where("status", "==", "pending_availability_approval")), (snapshot) => {
       setBookings(snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as StaffBooking)));
-    }, () => setError("We could not load pending bookings."));
-  }, [isStaffMember]);
+      setBookingState("ready");
+    }, () => setBookingState("error"));
+  }, [isStaffMember, reloadLists]);
 
   useEffect(() => {
     if (!isStaffMember || !db) return;
+    setAlertState("loading");
     return onSnapshot(query(collection(db, "staffNotifications"), orderBy("createdAt", "desc"), limit(6)), (snapshot) => {
       setAlerts(snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as StaffAlert)));
-    }, () => setError("We could not load recent staff activity."));
-  }, [isStaffMember]);
+      setAlertState("ready");
+    }, () => setAlertState("error"));
+  }, [isStaffMember, reloadLists]);
 
   async function review(booking: StaffBooking, decision: "approved" | "declined") {
     if (!functions) return;
@@ -332,12 +339,43 @@ function Admin() {
   }
   const displayDate = (booking: StaffBooking) => booking.moveDate?.toDate?.().toLocaleDateString() ?? "Move date pending";
 
-  const moveApprovals = (
-    <><section className="admin-bookings admin-alerts"><h2>Recent activity</h2>{alerts.length ? <ul className="record-list">{alerts.map((alert) => {
-      const quotePath = quotePathForAlert(alert.id);
-      return <li key={alert.id}><div className="staff-alert-body"><strong>{alert.title ?? "New activity"}</strong><small>{alert.message ?? "There is a new update in your move workspace."}{alert.createdAt?.toDate ? ` · ${alert.createdAt.toDate().toLocaleString()}` : ""}</small>{quotePath && user && <StaffQuoteDetails key={`${user.uid}:${alert.id}`} path={quotePath} />}</div></li>;
-    })}</ul> : <p>New quote requests and paid bookings will appear here.</p>}</section><section className="admin-bookings"><h2>Pending availability approval</h2>{bookings.length ? <ul className="record-list">{bookings.map((booking) => <li key={booking.id}><div><strong>{booking.fullName ?? "Customer"} · {displayDate(booking)}</strong><small>{booking.origin ?? "Origin"} → {booking.destination ?? "Destination"} · {booking.arrivalWindow ?? "Arrival window pending"}</small></div><span className="admin-booking-actions"><button className="button button-small button-primary" onClick={() => review(booking, "approved")} type="button">Approve</button><button className="button button-small button-outline" onClick={() => review(booking, "declined")} type="button">Decline</button></span></li>)}</ul> : <p>No paid bookings are awaiting review.</p>}</section></>
-  );
+  const retryLists = () => setReloadLists((value) => value + 1);
+  const moveApprovals = <>
+    <section className="admin-bookings admin-alerts">
+      <h2>Recent activity</h2>
+      {alertState === "loading" && <p role="status">Loading recent activity…</p>}
+      {alertState === "error" && <p role="status">We could not load recent staff activity. <button className="text-button" onClick={retryLists} type="button">Try again</button></p>}
+      {alertState === "ready" && (alerts.length ? <ul className="record-list">
+        {alerts.map((alert) => {
+          const quotePath = quotePathForAlert(alert.id);
+          return <li key={alert.id}>
+            <div className="staff-alert-body">
+              <strong>{alert.title ?? "New activity"}</strong>
+              <small>{alert.message ?? "There is a new update in your move workspace."}{alert.createdAt?.toDate ? ` · ${alert.createdAt.toDate().toLocaleString()}` : ""}</small>
+              {quotePath && user && <StaffQuoteDetails key={`${user.uid}:${alert.id}`} path={quotePath} />}
+            </div>
+          </li>;
+        })}
+      </ul> : <p>New quote requests and paid bookings will appear here.</p>)}
+    </section>
+    <section className="admin-bookings">
+      <h2>Pending availability approval</h2>
+      {bookingState === "loading" && <p role="status">Loading pending bookings…</p>}
+      {bookingState === "error" && <p role="status">We could not load pending bookings. <button className="text-button" onClick={retryLists} type="button">Try again</button></p>}
+      {bookingState === "ready" && (bookings.length ? <ul className="record-list">
+        {bookings.map((booking) => <li key={`${booking.ownerUid}:${booking.id}`}>
+          <div>
+            <strong>{booking.fullName ?? "Customer"} · {displayDate(booking)}</strong>
+            <small>{booking.origin ?? "Origin"} → {booking.destination ?? "Destination"} · {booking.arrivalWindow ?? "Arrival window pending"}</small>
+          </div>
+          <span className="admin-booking-actions">
+            <button className="button button-small button-primary" onClick={() => review(booking, "approved")} type="button">Approve</button>
+            <button className="button button-small button-outline" onClick={() => review(booking, "declined")} type="button">Decline</button>
+          </span>
+        </li>)}
+      </ul> : <p>No paid bookings are awaiting review.</p>)}
+    </section>
+  </>;
   const adminContent = isAdmin && user ? (
     <NewsletterAdminTabs user={user} region="us-west2" mainLabel="Move approvals">
       {moveApprovals}

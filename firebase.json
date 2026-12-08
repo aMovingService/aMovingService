@@ -33,7 +33,7 @@
     ],
     "rewrites": [
       {
-        "source": "**",
+        "source": "/@(admin|newsletter|quote|book|login|account|moves|settings|contact|terms|privacy)",
         "destination": "/index.html"
       }
     ],
