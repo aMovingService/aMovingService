@@ -38,7 +38,7 @@ jobs:
       - run: npm --prefix functions run check
       - run: npm --prefix functions run build
       - run: npm --prefix functions audit --omit=dev --audit-level=high
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
