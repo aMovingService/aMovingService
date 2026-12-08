@@ -9,9 +9,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -37,8 +41,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: npx playwright install --with-deps chromium
       - name: Verify Hosting, access rules, booking, and quote email
+        env:
+          AMS_TEST_CHROME_CHANNEL: chrome
         run: >-
           npx -y firebase-tools@15.38.1 emulators:exec --only hosting,firestore --project demo-ams-ci
           "node scripts/check-release.mjs http://127.0.0.1:5505 --compare-build

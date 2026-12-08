@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 const base = new URL(process.argv[2] ?? "http://127.0.0.1:5505");
 assert(base.protocol === "http:" && ["127.0.0.1", "localhost"].includes(base.hostname));
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.AMS_TEST_CHROME_CHANNEL });
 try {
   const staticPage = await browser.newPage({ javaScriptEnabled: false });
   await staticPage.goto(base.href);
