@@ -1,5 +1,5 @@
 import { NewsletterAdminTabs, NewsletterSubscription } from "./newsletter/Newsletter";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -30,6 +30,8 @@ import {
 import { httpsCallable } from "@firebase/functions";
 import { auth, db, firebaseEnabled, functions, googleProvider } from "./firebase";
 import { quotePathForAlert } from "./staff-quote";
+
+const LegalChecklist = lazy(() => import("./LegalChecklist").then((module) => ({ default: module.LegalChecklist })));
 
 const site = {
   name: "A Moving Service",
@@ -300,6 +302,7 @@ function Admin() {
   const [bookingState, setBookingState] = useState<"loading" | "ready" | "error">("loading");
   const [alertState, setAlertState] = useState<"loading" | "ready" | "error">("loading");
   const [reloadLists, setReloadLists] = useState(0);
+  const [staffView, setStaffView] = useState<"approvals" | "legal">("approvals");
 
   useEffect(() => {
     let active = true;
@@ -376,13 +379,21 @@ function Admin() {
       </ul> : <p>No paid bookings are awaiting review.</p>)}
     </section>
   </>;
+  const staffWorkspace = <>
+    <div className="admin-tabs" aria-label="Staff sections">
+      <button className={`admin-tab-btn${staffView === "approvals" ? " is-active" : ""}`} aria-pressed={staffView === "approvals"} onClick={() => setStaffView("approvals")} type="button">Move approvals &amp; activity</button>
+      <button className={`admin-tab-btn${staffView === "legal" ? " is-active" : ""}`} aria-pressed={staffView === "legal"} onClick={() => setStaffView("legal")} type="button">Legal &amp; compliance checklist</button>
+    </div>
+    {staffView === "legal" ? <Suspense fallback={<p role="status">Loading the compliance checklist…</p>}><LegalChecklist /></Suspense> : moveApprovals}
+  </>;
   const adminContent = isAdmin && user ? (
-    <NewsletterAdminTabs user={user} region="us-west2" mainLabel="Move approvals">
-      {moveApprovals}
+    <NewsletterAdminTabs user={user} region="us-west2" mainLabel="Staff workspace">
+      {staffWorkspace}
     </NewsletterAdminTabs>
-  ) : moveApprovals;
+  ) : staffWorkspace;
+  const cardClass = isStaffMember ? (staffView === "legal" ? " admin-card--wide admin-card--legal" : " admin-card--wide") : "";
 
-  return <><Header user={user} /><main className="admin-page" id="main-content"><div className={`admin-card${isStaffMember ? " admin-card--wide" : ""}`}><Brand /><p className="eyebrow">Staff portal</p><h1>Move approvals</h1>{!firebaseEnabled ? <p>Firebase configuration is being connected. Staff sign-in will be available shortly.</p> : !user ? <><p>Employees and administrators sign in from the shared account page.</p><a className="button button-primary" href="/login?next=staff">Log in <ArrowUpRight /></a></> : <><p>Signed in as <strong>{user.email ?? "staff member"}</strong>.</p>{!isStaffMember ? <><p>This account does not have staff access. If you are an employee, ask an administrator to add your verified email address.</p><a className="button button-outline" href="/account">Go to my account</a></> : adminContent}<button className="text-button" onClick={() => auth && signOut(auth).then(() => window.location.assign("/"))} type="button">Sign out</button></>}{error && <p className="form-status form-status--dark" role="alert">{error}</p>}<a className="text-link" href="/">Return to the site <ArrowUpRight /></a></div></main><Footer /></>;
+  return <><Header user={user} /><main className="admin-page" id="main-content"><div className={`admin-card${cardClass}`}><Brand /><p className="eyebrow">Staff portal</p><h1>{isStaffMember && staffView === "legal" ? "Legal & compliance" : "Move approvals"}</h1>{!firebaseEnabled ? <p>Firebase configuration is being connected. Staff sign-in will be available shortly.</p> : !user ? <><p>Employees and administrators sign in from the shared account page.</p><a className="button button-primary" href="/login?next=staff">Log in <ArrowUpRight /></a></> : <><p>Signed in as <strong>{user.email ?? "staff member"}</strong>.</p>{!isStaffMember ? <><p>This account does not have staff access. If you are an employee, ask an administrator to add your verified email address.</p><a className="button button-outline" href="/account">Go to my account</a></> : adminContent}<button className="text-button" onClick={() => auth && signOut(auth).then(() => window.location.assign("/"))} type="button">Sign out</button></>}{error && <p className="form-status form-status--dark" role="alert">{error}</p>}<a className="text-link" href="/">Return to the site <ArrowUpRight /></a></div></main><Footer /></>;
 }
 
 function Legal({ user, page }: { user: User | null; page: "terms" | "privacy" }) {
