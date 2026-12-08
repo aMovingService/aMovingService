@@ -13,7 +13,7 @@
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1173.0",
     "@aws-sdk/client-sts": "^3.1173.0",
-    "firebase-admin": "^14.5.0",
+    "firebase-admin": "^14.5.1",
     "firebase-functions": "^7.4.0",
     "google-auth-library": "^10.9.1",
     "sns-validator": "^0.3.6",
