@@ -10,6 +10,13 @@ import {
 import { getFirestore, type Firestore } from "@firebase/firestore";
 import { getFunctions, type Functions } from "@firebase/functions";
 
+const appCheckSiteKey = import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY;
+const appCheckHosts = [
+  "amovingservice.com", "www.amovingservice.com",
+  "amovingservice-web-2026.web.app", "amovingservice-web-2026.firebaseapp.com"
+];
+const enableAppCheck = Boolean(appCheckSiteKey) && appCheckHosts.includes(window.location.hostname);
+
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -33,13 +40,10 @@ let functions: Functions | undefined;
 let googleProvider: GoogleAuthProvider | undefined;
 
 if (hasFirebaseConfiguration) {
-  app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  const appCheckSiteKey = import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY;
-  const appCheckHosts = [
-    "amovingservice.com", "www.amovingservice.com",
-    "amovingservice-web-2026.web.app", "amovingservice-web-2026.firebaseapp.com"
-  ];
-  if (appCheckSiteKey && appCheckHosts.includes(window.location.hostname)) {
+  app = getApps().length ? getApp() : initializeApp(firebaseConfig, {
+    automaticDataCollectionEnabled: enableAppCheck
+  });
+  if (enableAppCheck) {
     initializeAppCheck(app, {
       provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
       isTokenAutoRefreshEnabled: true
