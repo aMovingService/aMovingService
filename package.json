@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@firebase/app": "0.14.8",
+    "@firebase/app-check": "0.11.4",
     "@firebase/auth": "1.12.0",
     "@firebase/firestore": "^4.9.2",
     "@firebase/functions": "^0.14.0",
@@ -21,6 +22,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.0",
+    "fast-check": "4.11.0",
     "playwright": "1.65.2",
     "typescript": "^5.9.0",
     "vite": "^7.2.0"
