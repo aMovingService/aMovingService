@@ -3,6 +3,6 @@ Allow: /
 Disallow: /admin
 
 # Cloudflare Content Signals — permit AI search citations without unrestricted training
-Content-Signal: ai-train=no, search=yes, ai-input=yes
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
 Sitemap: https://amovingservice.com/sitemap.xml
