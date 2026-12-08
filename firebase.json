@@ -1,4 +1,8 @@
 {
+  "emulators": {
+    "hosting": { "port": 5505 },
+    "ui": { "enabled": false }
+  },
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
@@ -53,8 +57,14 @@
         "headers": [
           {
             "key": "Link",
-            "value": "</llms.txt>; rel=\"describedby\"; type=\"text/markdown\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+            "value": "</llms.txt>; rel=\"alternate describedby\"; type=\"text/markdown\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
           }
+        ]
+      },
+      {
+        "source": "/llms*.txt",
+        "headers": [
+          { "key": "Content-Type", "value": "text/markdown; charset=utf-8" }
         ]
       },
       {
