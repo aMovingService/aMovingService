@@ -17,7 +17,7 @@
     "firebase-functions": "^7.4.0",
     "google-auth-library": "^10.9.1",
     "sns-validator": "^0.3.6",
-    "stripe": "^23.1.0"
+    "stripe": "^23.2.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
