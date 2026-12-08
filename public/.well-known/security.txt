@@ -1,4 +1,4 @@
 Contact: mailto:contact@amovingservice.com
-Expires: 2027-12-31T00:00:00Z
+Expires: 2027-11-30T00:00:00Z
 Preferred-Languages: en
 Canonical: https://amovingservice.com/.well-known/security.txt

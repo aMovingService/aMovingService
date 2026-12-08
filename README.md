@@ -40,6 +40,29 @@ deploying:
     npm run build
     npx -y firebase-tools@latest deploy --only firestore,auth,hosting
 
+### Release checks
+
+Pull requests and pushes to main run the build, the Functions dependency audit,
+and local Firebase emulator checks. The browser test checks the homepage with
+JavaScript disabled, follows the booking link, and verifies the signed-out staff
+screen. The Firestore and Functions tests use a demo project and test data.
+
+After release, run **Verify production release** from GitHub Actions or run
+`node scripts/check-release.mjs https://amovingservice.com`. To compare the
+deployed homepage and assets byte for byte, build the release commit using the
+production Firebase web configuration first and append `--compare-build`.
+With an authorized gcloud session, append `--compare-rules` to compare the
+live Firestore rules with the same checkout.
+In the signed-in staff dashboard, open the existing test quote and check that
+the pending bookings panel loads. This smoke check requires no new lead or
+payment.
+
+The site publishes its Markdown alternate at `/llms.txt`. The homepage
+serves HTML for all Accept headers. For the Agent Readiness follow-up, run an
+unlisted scan of the public homepage and share only the summary in issue #8.
+The site maintainer should confirm the reporting inbox and renew
+`public/.well-known/security.txt` before its recorded expiry.
+
 The deployed rules live in firestore.rules. A future trusted intake service
 must validate all lead fields, rate-limit requests, perform bot protection, and
 write via the Firebase Admin SDK. It must not add a public Firestore rule.
