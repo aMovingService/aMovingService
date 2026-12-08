@@ -5,7 +5,7 @@ env:
       includePaths: ['http://127\.0\.0\.1:5505/.*']
   parameters:
     failOnError: true
-    failOnWarning: false
+    failOnWarning: true
     progressToStdout: false
 jobs:
   - type: passiveScan-config

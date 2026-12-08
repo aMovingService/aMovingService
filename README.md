@@ -162,7 +162,9 @@ confidence fails the scheduled check. Confirm findings against the local
 build before opening an issue, and use GitHub private vulnerability reporting
 for sensitive results. Deterministic test failures and high or critical npm
 advisories fail the required PR check. A failing seeded property prints its
-seed and shrink path for local reproduction.
+seed and shrink path for local reproduction. The initial ZAP run reported a
+low-severity missing `nosniff` header for `security.txt` in the Hosting emulator.
+A GET to the public Hosting endpoint returned `X-Content-Type-Options: nosniff`.
 
 ## App Check monitoring
 

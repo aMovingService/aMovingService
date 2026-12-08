@@ -59,8 +59,9 @@ jobs:
         run: |
           ZAP_RUNNER="$RUNNER_TEMP/ZAP_2.17.1/zap.sh"
           test -f "$ZAP_RUNNER"
-          export ZAP_RUNNER
-          npx -y firebase-tools@15.38.1 emulators:exec --only hosting --project demo-ams-ci 'bash "$ZAP_RUNNER" -cmd -autorun tests/security/zap.yaml'
+          ZAP_PLAN="$PWD/tests/security/zap.yaml"
+          export ZAP_RUNNER ZAP_PLAN
+          npx -y firebase-tools@15.38.1 emulators:exec --only hosting --project demo-ams-ci 'bash "$ZAP_RUNNER" -cmd -autorun "$ZAP_PLAN"'
           node tests/security/summarize-zap.mjs /tmp/ams-zap-raw.json
           cat security-report/zap.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
