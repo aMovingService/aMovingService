@@ -700,7 +700,6 @@ h2 {
 .priority-critical { background: #fee2e2; color: #991b1b; }
 .priority-required { background: #fef3c7; color: #92400e; }
 .priority-ongoing { background: #dcfce7; color: #166534; }
-.tag-ref { background: #e2e8f0; color: #334155; }
 
 .checklist-summary { margin: 0; color: rgba(16, 42, 67, 0.72); font-size: 13.5px; line-height: 1.5; }
 
