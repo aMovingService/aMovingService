@@ -369,3 +369,4 @@ export const stripeWebhook = onRequest(
 );
 
 export { processQuoteEmailQueue, quoteEmailFeedback } from "./quote-email-functions.js";
+export { staffEstimate } from "./staff-estimates.js";
