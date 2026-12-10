@@ -898,3 +898,26 @@ h2 {
   *::before,
   *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+.estimate-workspace { color: #102a43; }
+.estimate-workspace p { margin: 8px 0; }
+.estimate-form { display: grid; gap: 18px; margin-top: 16px; }
+.estimate-form h3 { margin: 0; }
+.estimate-form details, .estimate-form fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #c5d1cd;
+  border-radius: 10px;
+  background: #f8f6f0;
+}
+.estimate-form legend, .estimate-form summary { font-weight: 750; }
+.estimate-form details li + li { margin-top: 8px; }
+.estimate-form label { display: grid; gap: 5px; margin-bottom: 12px; font-size: 14px; font-weight: 650; }
+.estimate-form .estimate-check { grid-template-columns: auto 1fr; align-items: start; gap: 9px; }
+.estimate-form input[type="number"], .estimate-form textarea {
+  width: 100%; padding: 10px 12px; background: #fff; color: #102a43;
+  border: 1px solid #a9b7b4; border-radius: 6px; font: inherit;
+}
+.estimate-total { color: #0b6b55; }
+.estimate-actions { display: flex; flex-wrap: wrap; gap: 8px; }

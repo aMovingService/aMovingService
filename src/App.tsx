@@ -30,6 +30,8 @@ import {
 import { httpsCallable } from "@firebase/functions";
 import { auth, db, firebaseEnabled, functions, googleProvider } from "./firebase";
 import { quotePathForAlert } from "./staff-quote";
+import { HOURLY_RATE_CENTS, DEPOSIT_CENTS } from "./estimate-document";
+const StaffEstimates = lazy(() => import("./StaffEstimates"));
 
 const LegalChecklist = lazy(() => import("./LegalChecklist").then((module) => ({ default: module.LegalChecklist })));
 
@@ -40,8 +42,6 @@ const site = {
   email: "contact@amovingservice.com",
   serviceArea: "Across the United States, Puerto Rico, and Canada"
 };
-const HOURLY_RATE_CENTS = 12_500;
-const DEPOSIT_CENTS = 25_000;
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const hourlyRate = money.format(HOURLY_RATE_CENTS / 100);
 const deposit = money.format(DEPOSIT_CENTS / 100);
@@ -247,7 +247,7 @@ function Settings({ user }: { user: User | null }) {
   return <><Header user={user} /><main className="account-page shell settings-page" id="main-content"><div className="account-heading"><p className="eyebrow">Settings</p><h1>Manage your account.</h1><p>Review the details and security tools connected to your account.</p></div><section className="settings-card"><h2>Profile</h2><dl><div><dt>Name</dt><dd>{user.displayName || "Not provided"}</dd></div><div><dt>Email</dt><dd>{user.email || "Not provided"}</dd></div><div><dt>Email status</dt><dd>{user.emailVerified ? "Verified" : "Verification needed"}</dd></div></dl>{!user.emailVerified && <button className="button button-outline" type="button" onClick={() => sendEmailVerification(user).then(() => setStatus("Verification email sent. Check your inbox, then refresh this page.")).catch(() => setStatus("We could not send a verification email. Please try again later."))}>Send verification email</button>}</section><section className="settings-card"><h2>Security</h2><p>Use a unique password and keep your email account secure. Google accounts are managed through Google.</p><button className="button button-outline" type="button" onClick={sendReset}>Send password-reset email</button></section><section className="settings-card"><h2>Your move workspace</h2><p>Review quote requests, bookings, and availability updates from one private account.</p><a className="button button-primary" href="/moves">View my moves <ArrowUpRight /></a></section>{status && <p className="form-status form-status--page" role="status">{status}</p>}</main><Footer /></>;
 }
 
-function StaffQuoteDetails({ path }: { path: string }) {
+function StaffQuoteDetails({ path, onEstimate }: { path: string; onEstimate: () => void }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<
     { status: "loading" | "missing" | "error" } | { status: "ready"; quote: StaffQuote }
@@ -278,7 +278,7 @@ function StaffQuoteDetails({ path }: { path: string }) {
       setState({ status: "loading" });
       setAttempt((value) => value + 1);
     }}>Try again</button></p>}
-    {open && state.status === "ready" && <dl className="staff-quote__details">
+    {open && state.status === "ready" && <><dl className="staff-quote__details">
       <dt>Name</dt><dd>{state.quote.fullName || "Not provided"}</dd>
       <dt>Email</dt><dd>{state.quote.email || "Not provided"}</dd>
       <dt>Phone</dt><dd>{state.quote.phone || "Not provided"}</dd>
@@ -288,7 +288,7 @@ function StaffQuoteDetails({ path }: { path: string }) {
       <dt>Pickup</dt><dd>{state.quote.origin || "Not provided"}</dd>
       <dt>Destination</dt><dd>{state.quote.destination || "Not provided"}</dd>
       <dt>Notes</dt><dd>{state.quote.details || "None provided"}</dd>
-    </dl>}
+    </dl><button type="button" className="button button-small button-outline" onClick={onEstimate}>Open call worksheet</button></>}
   </div>;
 }
 
@@ -302,7 +302,8 @@ function Admin() {
   const [bookingState, setBookingState] = useState<"loading" | "ready" | "error">("loading");
   const [alertState, setAlertState] = useState<"loading" | "ready" | "error">("loading");
   const [reloadLists, setReloadLists] = useState(0);
-  const [staffView, setStaffView] = useState<"approvals" | "legal">("approvals");
+  const [staffView, setStaffView] = useState<"approvals" | "legal" | "estimates">("approvals");
+  const [estimatePath, setEstimatePath] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -355,7 +356,7 @@ function Admin() {
             <div className="staff-alert-body">
               <strong>{alert.title ?? "New activity"}</strong>
               <small>{alert.message ?? "There is a new update in your move workspace."}{alert.createdAt?.toDate ? ` · ${alert.createdAt.toDate().toLocaleString()}` : ""}</small>
-              {quotePath && user && <StaffQuoteDetails key={`${user.uid}:${alert.id}`} path={quotePath} />}
+              {quotePath && user && <StaffQuoteDetails key={`${user.uid}:${alert.id}`} path={quotePath} onEstimate={() => { setEstimatePath(quotePath); setStaffView("estimates"); }} />}
             </div>
           </li>;
         })}
@@ -382,9 +383,10 @@ function Admin() {
   const staffWorkspace = <>
     <div className="admin-tabs" aria-label="Staff sections">
       <button className={`admin-tab-btn${staffView === "approvals" ? " is-active" : ""}`} aria-pressed={staffView === "approvals"} onClick={() => setStaffView("approvals")} type="button">Move approvals &amp; activity</button>
+      <button className={`admin-tab-btn${staffView === "estimates" ? " is-active" : ""}`} aria-pressed={staffView === "estimates"} onClick={() => setStaffView("estimates")} type="button">Quote worksheets</button>
       <button className={`admin-tab-btn${staffView === "legal" ? " is-active" : ""}`} aria-pressed={staffView === "legal"} onClick={() => setStaffView("legal")} type="button">Legal &amp; compliance checklist</button>
     </div>
-    {staffView === "legal" ? <Suspense fallback={<p role="status">Loading the compliance checklist…</p>}><LegalChecklist /></Suspense> : moveApprovals}
+    {staffView === "legal" ? <Suspense fallback={<p role="status">Loading the compliance checklist…</p>}><LegalChecklist /></Suspense> : staffView === "estimates" ? <Suspense fallback={<p role="status">Loading quote worksheets…</p>}><StaffEstimates path={estimatePath} open={setEstimatePath} /></Suspense> : moveApprovals}
   </>;
   const adminContent = isAdmin && user ? (
     <NewsletterAdminTabs user={user} region="us-west2" mainLabel="Staff workspace">
