@@ -16,7 +16,6 @@ export interface LegalItem {
   priority: "Critical" | "Required" | "Ongoing";
   details: string;
   actionItems: string[];
-  reference?: string;
   docLink?: { label: string; url: string };
 }
 
@@ -35,7 +34,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Execute and adopt bylaws during the organizational meeting.",
       "Store signed copy in the permanent corporate records binder / vault."
     ],
-    reference: "GitHub Issue #5, #15"
   },
   {
     id: "legal-organizational-meeting",
@@ -50,7 +48,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Adopt resolutions authorizing bank accounts and stock issuance.",
       "Sign and date minutes; record in the corporate minutes ledger."
     ],
-    reference: "GitHub Issue #8, #12, #15",
     docLink: { label: "Sample Corporate Minutes Guide (RocketLawyer)", url: "https://www.rocketlawyer.com/business-and-contracts/business-operations/corporate-records/document/corporate-minutes" }
   },
   {
@@ -66,7 +63,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Issue numbered stock certificates signed by the President/Secretary.",
       "Record shareholder names, addresses, share counts, and issuance dates in stock transfer ledger."
     ],
-    reference: "GitHub Issue #13, #15"
   },
   {
     id: "legal-shareholder-agreement",
@@ -80,7 +76,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Define Right of First Refusal (ROFR) upon attempted transfer.",
       "Have all founding shareholders sign and execute the agreement."
     ],
-    reference: "GitHub Issue #15"
   },
   {
     id: "legal-delaware-securities-exemption",
@@ -94,7 +89,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "File Delaware Form LOE if required under state securities rules.",
       "Keep investment representation letters on file with stock records."
     ],
-    reference: "GitHub Issue #13"
   },
   {
     id: "legal-registered-agent",
@@ -108,7 +102,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Maintain active commercial physical/virtual mailing address for corporate correspondence.",
       "Update state filings promptly if the registered agent or principal address changes."
     ],
-    reference: "GitHub Issue #5, #7"
   },
 
   // 2. Tax & State Entity Compliance
@@ -124,7 +117,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Store PDF copy in company legal files for banking, Stripe, and licensing applications.",
       "Ensure name on EIN matches Certificate of Incorporation exactly."
     ],
-    reference: "GitHub Issue #2, #5, #15",
     docLink: { label: "IRS EIN Verification / Application", url: "https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online" }
   },
   {
@@ -140,7 +132,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Submit via certified mail or fax to the IRS with proof of receipt.",
       "File state-level S-Corp election forms if operating in states requiring separate notification."
     ],
-    reference: "GitHub Issue #15",
     docLink: { label: "IRS Form 2553 Instructions", url: "https://www.irs.gov/forms-pubs/about-form-2553" }
   },
   {
@@ -156,7 +147,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "File Application for Certificate of Authority with the Secretary of State (e.g. WA SOS, CA SOS).",
       "Pay state foreign qualification filing fees and secure approved certificate."
     ],
-    reference: "GitHub Issue #4, #9, #15"
   },
   {
     id: "legal-dept-of-revenue",
@@ -170,7 +160,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Determine state sales tax liability on moving labor vs. packing materials / boxes.",
       "Set up state tax filing calendar (monthly, quarterly, or annual reporting schedule)."
     ],
-    reference: "GitHub Issue #9, #10"
   },
   {
     id: "legal-delaware-franchise-tax",
@@ -184,7 +173,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Calculate franchise tax using Assumed Par Value method to avoid paying high authorized-share minimums.",
       "File online at corp.delaware.gov and save the confirmation filing receipt."
     ],
-    reference: "GitHub Issue #10, #15",
     docLink: { label: "Delaware Franchise Tax Portal", url: "https://corp.delaware.gov/paytaxes/" }
   },
   {
@@ -199,7 +187,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Provide proof of business address and EIN.",
       "Record D-U-N-S number in company master records."
     ],
-    reference: "GitHub Issue #6",
     docLink: { label: "Dun & Bradstreet Registration", url: "https://www.dnb.com/duns-number/get-a-duns.html" }
   },
 
@@ -217,7 +204,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Maintain active safety rating and complete FMCSA New Entrant Safety Audit requirements.",
       "Display USDOT and MC numbers on website, estimates, and moving vehicles."
     ],
-    reference: "GitHub Issue #15",
     docLink: { label: "FMCSA Household Goods Registration", url: "https://www.fmcsa.dot.gov/registration" }
   },
   {
@@ -233,7 +219,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Submit evidence of financial fitness and adequate working capital.",
       "Display state carrier permit number on all advertising, websites, and vehicles."
     ],
-    reference: "GitHub Issue #15",
     docLink: { label: "WA UTC Household Goods Carrier Info", url: "https://www.utc.wa.gov/regulated-industries/transportation/regulated-transportation-industries/household-goods-carriers" }
   },
   {
@@ -248,7 +233,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Execute bond and file electronic proof directly with FMCSA (Form BMC-84/BMC-85) or state commission.",
       "Calendar annual bond premium renewal."
     ],
-    reference: "GitHub Issue #11, #15"
   },
   {
     id: "legal-commercial-cargo-insurance",
@@ -263,7 +247,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Ensure insurance broker submits Form BMC-91 or BMC-91X filing to FMCSA.",
       "Establish automated Certificate of Insurance (COI) issuing for commercial buildings requiring proof."
     ],
-    reference: "GitHub Issue #11, #15"
   },
   {
     id: "legal-commercial-auto",
@@ -277,7 +260,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Verify 'Hired & Non-Owned Auto' endorsement is included if using rental trucks or crew personal vehicles.",
       "Conduct annual driver record (MVR) checks for all moving crew drivers."
     ],
-    reference: "GitHub Issue #11"
   },
   {
     id: "legal-tariff-filing",
@@ -291,7 +273,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "File tariff with state regulatory commission where mandated (e.g. WA UTC Tariff No. 15-C or CA Maximum Rate Tariff 4).",
       "Keep a printed and digital copy of the tariff available for customer inspection."
     ],
-    reference: "GitHub Issue #15"
   },
 
   // 4. Customer Move Contracts & Consumer Documents (Day of Move)
@@ -308,7 +289,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Provide customer with a signed physical or digital copy before the truck departs origin.",
       "Retain completed Bills of Lading in customer files for a minimum of 3 years."
     ],
-    reference: "GitHub Issue #55"
   },
   {
     id: "legal-written-estimate",
@@ -322,7 +302,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Include explicit 48-hour cancellation and deposit refund terms ($250 deposit applied to bill).",
       "Ensure customer signs confirmation prior to labor dispatch."
     ],
-    reference: "GitHub Issue #55"
   },
   {
     id: "legal-valuation-declaration",
@@ -336,7 +315,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Provide required check-boxes and initial lines for customer selection.",
       "Include 'Items of Extraordinary Value' declaration clause (items over $100 per pound like jewelry, art, electronics)."
     ],
-    reference: "GitHub Issue #55"
   },
   {
     id: "legal-inventory-sheet",
@@ -350,7 +328,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Crew leader completes walk-through and notes pre-existing damage with customer before loading.",
       "Customer signs at origin verifying condition and at destination confirming delivery of all pieces."
     ],
-    reference: "GitHub Issue #55"
   },
   {
     id: "legal-consumer-rights-booklet",
@@ -364,7 +341,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Include mandatory consumer rights disclosure on all quotes and booking confirmation emails.",
       "Maintain timestamped record of consumer rights acknowledgment in customer profile."
     ],
-    reference: "GitHub Issue #15, #55",
     docLink: { label: "FMCSA Consumer Rights Pamphlet", url: "https://www.fmcsa.dot.gov/protect-your-move/consumer-rights" }
   },
   {
@@ -379,7 +355,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Enroll in an approved neutral arbitration program (e.g. American Moving & Storage Association / ATA dispute program).",
       "Make claims form accessible online or via customer support."
     ],
-    reference: "GitHub Issue #55"
   },
 
   // 5. Employment, Labor & Information Security
@@ -396,7 +371,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Restrict staff Firebase access strictly to verified company accounts with least-privilege claims.",
       "Document annual review and data backup procedures."
     ],
-    reference: "GitHub Issue #18"
   },
   {
     id: "legal-employee-agreements",
@@ -410,7 +384,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Draft Independent Contractor Agreement (ICA) for third-party logistics or specialized packing consultants.",
       "Include Confidentiality, Non-Disclosure, and Code of Conduct provisions."
     ],
-    reference: "GitHub Issue #15"
   },
   {
     id: "legal-payroll-onboarding-tax",
@@ -425,7 +398,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Retain I-9 forms securely for 3 years after hire date or 1 year after termination.",
       "Set up automated payroll withholding system (Gusto, ADP, QuickBooks, or similar)."
     ],
-    reference: "GitHub Issue #15, #19",
     docLink: { label: "USCIS Form I-9 Download", url: "https://www.uscis.gov/i-9" }
   },
   {
@@ -440,7 +412,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Register with State Employment Security Department for State Unemployment Tax (SUTA).",
       "Provide new hires with required state workers' compensation informational notices."
     ],
-    reference: "GitHub Issue #11, #15"
   },
   {
     id: "legal-workplace-safety",
@@ -454,7 +425,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Establish written Moving Safety & Hazard Communication plan.",
       "Obtain signed employee handbook acknowledgment forms from all staff."
     ],
-    reference: "GitHub Issue #15"
   },
   {
     id: "legal-business-banking-separation",
@@ -468,7 +438,6 @@ export const LEGAL_ITEMS: LegalItem[] = [
       "Verify Stripe payout destination matches corporate business checking account.",
       "Strictly prohibit any commingling of personal and business transactions."
     ],
-    reference: "GitHub Issue #1, #15"
   }
 ];
 
@@ -526,8 +495,7 @@ export function LegalChecklist() {
         const matches =
           item.title.toLowerCase().includes(q) ||
           item.summary.toLowerCase().includes(q) ||
-          item.details.toLowerCase().includes(q) ||
-          (item.reference && item.reference.toLowerCase().includes(q));
+          item.details.toLowerCase().includes(q);
         if (!matches) return false;
       }
       return true;
@@ -727,11 +695,6 @@ export function LegalChecklist() {
                         <span className={`checklist-tag priority-${item.priority.toLowerCase()}`}>
                           {item.priority}
                         </span>
-                        {item.reference && (
-                          <span className="checklist-tag tag-ref">
-                            {item.reference}
-                          </span>
-                        )}
                       </div>
                     </div>
                     <p className="checklist-summary">{item.summary}</p>
