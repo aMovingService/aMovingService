@@ -15,7 +15,7 @@
     "@aws-sdk/client-sts": "^3.1185.0",
     "firebase-admin": "^14.5.1",
     "firebase-functions": "^7.4.0",
-    "google-auth-library": "^10.9.1",
+    "google-auth-library": "^11.4.0",
     "sns-validator": "^0.3.6",
     "stripe": "^23.2.0"
   },
