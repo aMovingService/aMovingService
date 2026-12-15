@@ -64,7 +64,7 @@ jobs:
           npx -y firebase-tools@15.38.1 emulators:exec --only hosting --project demo-ams-ci 'bash "$ZAP_RUNNER" -cmd -autorun "$ZAP_PLAN"'
           node tests/security/summarize-zap.mjs /tmp/ams-zap-raw.json
           cat security-report/zap.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: security-review
