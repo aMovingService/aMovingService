@@ -91,6 +91,8 @@ try {
   await assert.rejects(updateDoc(doc(owner, customerPath), { staff: true, updatedAt: serverTimestamp() }), denied);
   await assert.rejects(setDoc(doc(owner, "staffNotifications/test"), { title: "test" }), denied);
   await assert.rejects(getDocs(collectionGroup(owner, "staffNotifications")), denied);
+  await assert.rejects(getDoc(doc(owner, "quoteAlertThrottle/" + uid)), denied);
+  await assert.rejects(setDoc(doc(owner, "quoteAlertThrottle/" + uid), { alerted: {} }), denied);
 
   for (const [path, status] of [[bookingPath, "pending_availability_approval"], [bookingPath + "-closed", "confirmed"]]) {
     const response = await fetch(`http://${host[0]}/v1/projects/${project}/databases/(default)/documents/${path}`, {
