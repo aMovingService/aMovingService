@@ -81,3 +81,20 @@ test('simulated complaint stays in pilot suppression records',async () => {
   const hash=createHash('sha256').update(recipient).digest('hex');
   assert.equal((await db.doc('emailSuppressions/'+hash).get()).exists,false);
 });
+
+test('each customer alerts staff at most 5 times a day; retries never count twice', async () => {
+  process.env.STAFF_QUOTE_EMAIL_ENABLED = 'false';
+  const uid = 'flood-user';
+  const run = quoteId => notifyStaffOfNewQuote.run({document: `customers/${uid}/quotes/${quoteId}`, params: {uid, quoteId}});
+  for (let i = 1; i <= 5; i++) await run('q' + i);
+  await run('q5');                                   // a retried event for an already-alerted quote
+  for (let i = 1; i <= 5; i++) assert.equal((await db.doc(`staffNotifications/quote-${uid}-q${i}`).get()).exists, true);
+  await run('q6'); await run('q7');
+  assert.equal((await db.doc(`staffNotifications/quote-${uid}-q6`).get()).exists, false);
+  assert.equal((await db.doc(`staffNotifications/quote-${uid}-q7`).get()).exists, false);
+  assert.equal((await db.doc(`staffNotifications/quote-limit-${uid}-q6`).get()).exists, true);
+  assert.equal((await db.doc(`staffNotifications/quote-limit-${uid}-q7`).get()).exists, false);
+  const throttle = (await db.doc(`quoteAlertThrottle/${uid}`).get()).data();
+  assert.equal(Object.keys(throttle.alerted).length, 5);
+  assert.equal(throttle.suppressed, 2);
+});
