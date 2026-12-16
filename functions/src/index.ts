@@ -131,12 +131,52 @@ export const bootstrapStaffAccess = onCall({ region: REGION }, async (request) =
   return { role: "admin", staff: true };
 });
 
+// Each customer gets at most QUOTE_ALERT_LIMIT staff alerts (dashboard + email)
+// per rolling 24 hours, so one account can't flood staff. Extra quotes are still
+// saved for staff to see; the first extra one per day leaves a single
+// "limit reached" alert. Keyed by quote ID, so a retried event never counts twice.
+// quoteAlertThrottle/{uid} is server-only (default-deny in firestore.rules).
+export const QUOTE_ALERT_LIMIT = 5;
+const QUOTE_ALERT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+export async function claimQuoteAlert(uid: string, quoteId: string, now = Date.now()): Promise<"alert" | "first_over_limit" | "over_limit"> {
+  const reference = db.collection("quoteAlertThrottle").doc(uid);
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(reference);
+    const recent: Record<string, number> = {};
+    for (const [id, at] of Object.entries((snapshot.get("alerted") ?? {}) as Record<string, unknown>)) {
+      if (typeof at === "number" && now - at < QUOTE_ALERT_WINDOW_MS) recent[id] = at;
+    }
+    if (quoteId in recent) return "alert";
+    if (Object.keys(recent).length < QUOTE_ALERT_LIMIT) {
+      recent[quoteId] = now;
+      transaction.set(reference, { alerted: recent, updatedAt: FieldValue.serverTimestamp() });
+      return "alert";
+    }
+    const lastOver = snapshot.get("limitAlertAt");
+    const first = !(typeof lastOver === "number" && now - lastOver < QUOTE_ALERT_WINDOW_MS);
+    transaction.set(reference, {
+      alerted: recent, suppressed: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp(),
+      ...(first ? { limitAlertAt: now } : {})
+    }, { merge: true });
+    return first ? "first_over_limit" : "over_limit";
+  });
+}
+
 // The alert deliberately excludes customer contact and move details. Those
 // remain in the restricted customer records that staff can open when needed.
 export const notifyStaffOfNewQuote = onDocumentCreated(
   { region: REGION, retry: true, document: "customers/{uid}/quotes/{quoteId}" },
   async (event) => {
     const { uid, quoteId } = event.params;
+    const claim = await claimQuoteAlert(uid, quoteId);
+    if (claim !== "alert") {
+      if (claim === "first_over_limit") {
+        await createStaffNotification(`quote-limit-${uid}-${quoteId}`, "Quote alert limit reached",
+          `One customer sent more than ${QUOTE_ALERT_LIMIT} quote requests in 24 hours. Further requests are saved but won't alert staff until the next day.`);
+      }
+      return;
+    }
     const title = "New quote request";
     const message = "A customer requested a planning call. Review the customer workspace for details.";
     const id = `quote-${uid}-${quoteId}`;
