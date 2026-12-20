@@ -1,0 +1,14 @@
+#public-page-choice {
+  max-width: 44rem; padding: 1rem; margin: 1rem auto;
+  font: 400 0.94rem/1.5 system-ui, sans-serif;
+  background: #f2f6f7; color: #173141; border: 1px solid #cad9dd;
+  border-radius: .75rem; text-align: left;
+}
+#public-page-choice summary { cursor: pointer; font-weight: 600; }
+#public-page-choice p { margin: .6rem 0; color: inherit; }
+#public-page-choice button {
+  margin: .25rem .5rem .25rem 0; padding: .65rem .9rem;
+  border-radius: .5rem; border: 1px solid #315260; color: #173141;
+  background: #fff; cursor: pointer; font: inherit;
+}
+#public-page-choice button:hover, #public-page-choice button:focus-visible { background: #dbeafe; }
