@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getApp } from '@firebase/app';
 import type { User } from '@firebase/auth';
 import { getFunctions, httpsCallable } from '@firebase/functions';
@@ -198,17 +198,5 @@ function CampaignPanel({region}: Pick<Props, 'region'>) {
       </div>}
     </>}
     {status && <p role="status">{status}</p>}{error && <p role="alert">{error}</p>}
-  </section>;
-}
-
-export function NewsletterAdminTabs({user, region, children, mainLabel}: Props & {children: ReactNode; mainLabel: string}) {
-  const [tab, setTab] = useState<'main' | 'newsletter'>('main');
-  const tabId = useId();
-  return <section className="newsletter-workspace">
-    <div className="newsletter-actions" aria-label="Admin sections">
-      <button type="button" aria-pressed={tab === 'main'} aria-controls={tabId} onClick={() => setTab('main')}>{mainLabel}</button>
-      <button type="button" aria-pressed={tab === 'newsletter'} aria-controls={tabId} onClick={() => setTab('newsletter')}>Newsletter</button>
-    </div>
-    <div id={tabId}>{tab === 'newsletter' ? <NewsletterAdmin user={user} region={region}/> : children}</div>
   </section>;
 }

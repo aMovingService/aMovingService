@@ -1,5 +1,6 @@
-import { NewsletterAdminTabs, NewsletterSubscription } from "./newsletter/Newsletter";
-import { FormEvent, lazy, Suspense, useEffect, useRef, useState } from "react";
+import "./staff-dashboard.css";
+import { NewsletterAdmin, NewsletterSubscription } from "./newsletter/Newsletter";
+import { FormEvent, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -101,7 +102,7 @@ async function saveProfile(user: User, data: MoveForm) {
   else await setDoc(profile, { ...dataToSave, createdAt: serverTimestamp() });
 }
 
-function Header({ user }: { user: User | null }) {
+function Header({ user, leading }: { user: User | null; leading?: ReactNode }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [sessionUser, setSessionUser] = useState<User | null>(() => user ?? auth?.currentUser ?? null);
   const [isStaffMember, setIsStaffMember] = useState(false);
@@ -114,7 +115,7 @@ function Header({ user }: { user: User | null }) {
   }, [activeUser]);
   const close = () => dialogRef.current?.close();
   const dashboard = isStaffMember ? "/admin" : "/account";
-  return <header className="site-header"><div className="shell header-inner"><Brand /><nav className="desktop-nav" aria-label="Primary navigation"><a href="/#how-it-works">How it works</a><a href="/#pricing">Pricing</a><a href="/quote">Get a quote</a></nav><div className="header-actions"><a className="button button-small button-primary" href="/book">Book a move <ArrowUpRight /></a>{activeUser ? <details className="profile-menu"><summary className="header-account" aria-label="Open account menu"><ProfileIcon /><span>My account</span></summary><div className="profile-menu__panel"><p><strong>{activeUser.displayName || "Your account"}</strong><small>{activeUser.email}</small></p><a href={dashboard}>Dashboard</a>{isStaffMember ? <a href="/admin">Staff workspace</a> : <a href="/moves">My moves</a>}<a href="/settings">Settings</a><button type="button" onClick={() => auth && signOut(auth).then(() => window.location.assign("/"))}>Sign out</button></div></details> : authReady ? <a className="header-account" href="/login" aria-label="Log in or create an account"><ProfileIcon /><span>Log in</span></a> : <span className="header-account" aria-label="Checking account session"><ProfileIcon /><span>Checking account session</span></span>}<button className="menu-button" type="button" onClick={() => dialogRef.current?.showModal()} aria-label="Open navigation menu"><span /><span /></button></div></div><dialog className="mobile-dialog" ref={dialogRef} aria-label="Mobile navigation"><div className="mobile-dialog__inner"><div className="mobile-dialog__top"><Brand /><button className="menu-button menu-button--close" type="button" onClick={close} aria-label="Close navigation menu">×</button></div><nav className="mobile-nav" aria-label="Mobile navigation"><a href="/#how-it-works" onClick={close}>How it works</a><a href="/#pricing" onClick={close}>Pricing</a><a href="/quote" onClick={close}>Get a quote</a>{authReady && <a href={activeUser ? dashboard : "/login"} onClick={close}>{activeUser ? "Dashboard" : "Log in"}</a>}{activeUser && !isStaffMember && <a href="/moves" onClick={close}>My moves</a>}{activeUser && <a href="/settings" onClick={close}>Settings</a>}<a href="/admin" onClick={close}>Staff portal</a></nav><a className="button button-primary mobile-quote" href="/book" onClick={close}>Book a move <ArrowUpRight /></a></div></dialog></header>;
+  return <header className="site-header"><div className="shell header-inner"><div className="header-brand">{leading}<Brand /></div><nav className="desktop-nav" aria-label="Primary navigation"><a href="/#how-it-works">How it works</a><a href="/#pricing">Pricing</a><a href="/quote">Get a quote</a></nav><div className="header-actions"><a className="button button-small button-primary" href="/book">Book a move <ArrowUpRight /></a>{activeUser ? <details className="profile-menu"><summary className="header-account" aria-label="Open account menu"><ProfileIcon /><span>My account</span></summary><div className="profile-menu__panel"><p><strong>{activeUser.displayName || "Your account"}</strong><small>{activeUser.email}</small></p><a href={dashboard}>Dashboard</a>{isStaffMember ? <a href="/admin">Staff workspace</a> : <a href="/moves">My moves</a>}<a href="/settings">Settings</a><button type="button" onClick={() => auth && signOut(auth).then(() => window.location.assign("/"))}>Sign out</button></div></details> : authReady ? <a className="header-account" href="/login" aria-label="Log in or create an account"><ProfileIcon /><span>Log in</span></a> : <span className="header-account" aria-label="Checking account session"><ProfileIcon /><span>Checking account session</span></span>}<button className="menu-button" type="button" onClick={() => dialogRef.current?.showModal()} aria-label="Open navigation menu"><span /><span /></button></div></div><dialog className="mobile-dialog" ref={dialogRef} aria-label="Mobile navigation"><div className="mobile-dialog__inner"><div className="mobile-dialog__top"><Brand /><button className="menu-button menu-button--close" type="button" onClick={close} aria-label="Close navigation menu">×</button></div><nav className="mobile-nav" aria-label="Mobile navigation"><a href="/#how-it-works" onClick={close}>How it works</a><a href="/#pricing" onClick={close}>Pricing</a><a href="/quote" onClick={close}>Get a quote</a>{authReady && <a href={activeUser ? dashboard : "/login"} onClick={close}>{activeUser ? "Dashboard" : "Log in"}</a>}{activeUser && !isStaffMember && <a href="/moves" onClick={close}>My moves</a>}{activeUser && <a href="/settings" onClick={close}>Settings</a>}<a href="/admin" onClick={close}>Staff portal</a></nav><a className="button button-primary mobile-quote" href="/book" onClick={close}>Book a move <ArrowUpRight /></a></div></dialog></header>;
 }
 
 function HeroIllustration() { return <div className="hero-visual" aria-hidden="true"><div className="hero-grid" /><div className="sun-disc" /><svg className="hero-route" viewBox="0 0 600 520" fill="none"><path d="M12 468C89 388 113 312 187 297c76-15 103 86 194 42 75-36 81-143 192-194" stroke="currentColor" strokeDasharray="3 13" strokeLinecap="round" strokeWidth="4" /><circle cx="12" cy="468" fill="currentColor" r="8" /><circle cx="573" cy="145" fill="currentColor" r="8" /></svg><div className="box box-one"><span>01</span></div><div className="box box-two"><span>02</span></div><div className="box box-three"><span>03</span></div><div className="move-note"><RouteMark /><span>Your move,<br />mapped out.</span></div></div>; }
@@ -292,110 +293,250 @@ function StaffQuoteDetails({ path, onEstimate }: { path: string; onEstimate: () 
   </div>;
 }
 
+const staffSections = {
+  overview: "Staff dashboard",
+  bookings: "Booking queue",
+  activity: "Recent activity",
+  estimates: "Quote worksheets",
+  legal: "Compliance checklist",
+  newsletter: "Newsletter",
+};
+type StaffView = keyof typeof staffSections;
+type ListState = "loading" | "ready" | "error";
+
 function Admin() {
-  const user = useUser();
-  const [error, setError] = useState("");
-  const [isStaffMember, setIsStaffMember] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [session, setSession] = useState<{ user: User | null; staff: boolean; admin: boolean } | null>(null);
+  useEffect(() => {
+    let revision = 0;
+    const unsubscribe = auth?.onIdTokenChanged(async (user) => {
+      const current = ++revision;
+      const token = await user?.getIdTokenResult().catch(() => null);
+      if (current !== revision) return;
+      const staff = token?.claims.staff === true && token.claims.email_verified === true;
+      setSession({ user, staff, admin: staff && token?.claims.role === "admin" });
+    });
+    return () => { revision++; unsubscribe?.(); };
+  }, []);
+
+  const user = session?.user ?? null;
+  if (session?.staff && user) return <StaffDashboard key={user.uid} user={user} isAdmin={session.admin} />;
+
+  return <><Header user={user} /><main className="admin-page" id="main-content">
+    <div className="admin-card">
+      <Brand />
+      <p className="eyebrow">Staff portal</p>
+      <h1>Staff dashboard</h1>
+      {!firebaseEnabled ? <p>Firebase configuration is being connected. Staff sign-in will be available shortly.</p>
+        : !session ? <p role="status">Checking your account…</p>
+        : !user ? <>
+          <p>Employees and administrators sign in from the shared account page.</p>
+          <a className="button button-primary" href="/login?next=staff">Log in <ArrowUpRight /></a>
+        </> : <>
+          <p>Signed in as <strong>{user.email ?? "staff member"}</strong>.</p>
+          <p>This account does not have staff access. If you are an employee, ask an administrator to add your verified email address.</p>
+          <a className="button button-outline" href="/account">Go to my account</a>
+        </>}
+      <a className="text-link" href="/">Return to the site <ArrowUpRight /></a>
+    </div>
+  </main><Footer /></>;
+}
+
+function StaffDashboard({ user, isAdmin }: { user: User; isAdmin: boolean }) {
   const [bookings, setBookings] = useState<StaffBooking[]>([]);
   const [alerts, setAlerts] = useState<StaffAlert[]>([]);
-  const [bookingState, setBookingState] = useState<"loading" | "ready" | "error">("loading");
-  const [alertState, setAlertState] = useState<"loading" | "ready" | "error">("loading");
+  const [bookingState, setBookingState] = useState<ListState>("loading");
+  const [alertState, setAlertState] = useState<ListState>("loading");
   const [reloadLists, setReloadLists] = useState(0);
-  const [staffView, setStaffView] = useState<"approvals" | "legal" | "estimates">("approvals");
+  const [reviewing, setReviewing] = useState<string | null>(null);
+  const [reviewMessage, setReviewMessage] = useState("");
+  const [staffView, setStaffView] = useState<StaffView>("overview");
   const [estimatePath, setEstimatePath] = useState<string | null>(null);
+  const [estimatesOpened, setEstimatesOpened] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusHeading = useRef(false);
+  const view = staffView === "newsletter" && !isAdmin ? "overview" : staffView;
 
   useEffect(() => {
-    let active = true;
-    setIsStaffMember(false);
-    setIsAdmin(false);
-    if (!user) return;
-    void user.getIdTokenResult().then((token) => {
-      if (!active) return;
-      setIsStaffMember(token.claims.staff === true);
-      setIsAdmin(token.claims.role === "admin");
-    }).catch(() => {});
-    return () => { active = false; };
-  }, [user]);
-
-  useEffect(() => {
-    if (!isStaffMember || !db) return;
+    if (!db) return;
     setBookingState("loading");
     return onSnapshot(query(collectionGroup(db, "bookingRequests"), where("status", "==", "pending_availability_approval")), (snapshot) => {
-      setBookings(snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as StaffBooking)));
+      const pending = snapshot.docs.map((item) => ({ ...item.data(), id: item.id } as StaffBooking));
+      pending.sort((first, second) => (
+        (first.moveDate?.toDate?.().getTime() ?? Infinity) - (second.moveDate?.toDate?.().getTime() ?? Infinity)
+      ));
+      setBookings(pending);
       setBookingState("ready");
     }, () => setBookingState("error"));
-  }, [isStaffMember, reloadLists]);
+  }, [reloadLists]);
 
   useEffect(() => {
-    if (!isStaffMember || !db) return;
+    if (!db) return;
     setAlertState("loading");
     return onSnapshot(query(collection(db, "staffNotifications"), orderBy("createdAt", "desc"), limit(6)), (snapshot) => {
-      setAlerts(snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as StaffAlert)));
+      setAlerts(snapshot.docs.map((item) => ({ ...item.data(), id: item.id } as StaffAlert)));
       setAlertState("ready");
     }, () => setAlertState("error"));
-  }, [isStaffMember, reloadLists]);
+  }, [reloadLists]);
+
+  useEffect(() => {
+    if (!focusHeading.current) return;
+    focusHeading.current = false;
+    heading.current?.focus();
+  }, [view]);
+
+  function openView(next: StaffView) {
+    drawer.current?.close();
+    if (next === view) return;
+    if (next === "estimates") setEstimatesOpened(true);
+    focusHeading.current = true;
+    setStaffView(next);
+  }
+
+  function openEstimate(path: string) {
+    if (estimatePath && estimatePath !== path && !window.confirm("Open this quote? Any unsaved edits in the current worksheet will be discarded.")) return;
+    setEstimatePath(path);
+    openView("estimates");
+  }
 
   async function review(booking: StaffBooking, decision: "approved" | "declined") {
-    if (!functions) return;
-    setError("");
-    try { await httpsCallable(functions, "reviewBookingAvailability")({ uid: booking.ownerUid, bookingId: booking.id, decision }); } catch { setError("The availability decision could not be saved. Please try again."); }
+    if (!functions || reviewing) return;
+    setReviewing(`${booking.ownerUid}:${booking.id}`);
+    setReviewMessage("");
+    try {
+      await httpsCallable(functions, "reviewBookingAvailability")({ uid: booking.ownerUid, bookingId: booking.id, decision });
+      setReviewMessage(decision === "approved" ? "Booking approved." : "Booking declined.");
+    } catch {
+      setReviewMessage("The availability decision could not be saved. Please try again.");
+    } finally {
+      setReviewing(null);
+    }
   }
-  const displayDate = (booking: StaffBooking) => booking.moveDate?.toDate?.().toLocaleDateString() ?? "Move date pending";
 
   const retryLists = () => setReloadLists((value) => value + 1);
-  const moveApprovals = <>
-    <section className="admin-bookings admin-alerts">
-      <h2>Recent activity</h2>
-      {alertState === "loading" && <p role="status">Loading recent activity…</p>}
-      {alertState === "error" && <p role="status">We could not load recent staff activity. <button className="text-button" onClick={retryLists} type="button">Try again</button></p>}
-      {alertState === "ready" && (alerts.length ? <ul className="record-list">
-        {alerts.map((alert) => {
-          const quotePath = quotePathForAlert(alert.id);
-          return <li key={alert.id}>
-            <div className="staff-alert-body">
-              <strong>{alert.title ?? "New activity"}</strong>
-              <small>{alert.message ?? "There is a new update in your move workspace."}{alert.createdAt?.toDate ? ` · ${alert.createdAt.toDate().toLocaleString()}` : ""}</small>
-              {quotePath && user && <StaffQuoteDetails key={`${user.uid}:${alert.id}`} path={quotePath} onEstimate={() => { setEstimatePath(quotePath); setStaffView("estimates"); }} />}
-            </div>
-          </li>;
-        })}
-      </ul> : <p>New quote requests and paid bookings will appear here.</p>)}
-    </section>
-    <section className="admin-bookings">
-      <h2>Pending availability approval</h2>
-      {bookingState === "loading" && <p role="status">Loading pending bookings…</p>}
-      {bookingState === "error" && <p role="status">We could not load pending bookings. <button className="text-button" onClick={retryLists} type="button">Try again</button></p>}
-      {bookingState === "ready" && (bookings.length ? <ul className="record-list">
-        {bookings.map((booking) => <li key={`${booking.ownerUid}:${booking.id}`}>
-          <div>
-            <strong>{booking.fullName ?? "Customer"} · {displayDate(booking)}</strong>
-            <small>{booking.origin ?? "Origin"} → {booking.destination ?? "Destination"} · {booking.arrivalWindow ?? "Arrival window pending"}</small>
+  const bookingPanel = <section className="staff-panel" aria-labelledby="staff-booking-heading">
+    <h2 id="staff-booking-heading">Awaiting availability approval</h2>
+    {bookingState === "loading" && <p role="status">Loading pending bookings…</p>}
+    {bookingState === "error" && <p role="status">We could not load pending bookings. <button className="text-button" onClick={retryLists} type="button">Try again</button></p>}
+    {bookingState === "ready" && (bookings.length ? <ul className="record-list">
+      {bookings.map((booking) => {
+        const key = `${booking.ownerUid}:${booking.id}`;
+        const date = booking.moveDate?.toDate?.().toLocaleDateString(undefined, { dateStyle: "medium" });
+        return <li key={key}>
+          <div className="staff-record">
+            <strong>{booking.fullName ?? "Customer"}</strong>
+            <small>{booking.origin ?? "Origin"} → {booking.destination ?? "Destination"}</small>
+            <small>{date ?? "Move date pending"} · {booking.arrivalWindow ?? "Arrival window pending"}</small>
+            {booking.paymentStatus === "paid" && <span className="staff-payment">Deposit paid</span>}
           </div>
-          <span className="admin-booking-actions">
-            <button className="button button-small button-primary" onClick={() => review(booking, "approved")} type="button">Approve</button>
-            <button className="button button-small button-outline" onClick={() => review(booking, "declined")} type="button">Decline</button>
-          </span>
-        </li>)}
-      </ul> : <p>No paid bookings are awaiting review.</p>)}
-    </section>
-  </>;
-  const staffWorkspace = <>
-    <div className="admin-tabs" aria-label="Staff sections">
-      <button className={`admin-tab-btn${staffView === "approvals" ? " is-active" : ""}`} aria-pressed={staffView === "approvals"} onClick={() => setStaffView("approvals")} type="button">Move approvals &amp; activity</button>
-      <button className={`admin-tab-btn${staffView === "estimates" ? " is-active" : ""}`} aria-pressed={staffView === "estimates"} onClick={() => setStaffView("estimates")} type="button">Quote worksheets</button>
-      <button className={`admin-tab-btn${staffView === "legal" ? " is-active" : ""}`} aria-pressed={staffView === "legal"} onClick={() => setStaffView("legal")} type="button">Legal &amp; compliance checklist</button>
-    </div>
-    {staffView === "legal" ? <Suspense fallback={<p role="status">Loading the compliance checklist…</p>}><LegalChecklist /></Suspense> : staffView === "estimates" ? <Suspense fallback={<p role="status">Loading quote worksheets…</p>}><StaffEstimates path={estimatePath} open={setEstimatePath} /></Suspense> : moveApprovals}
-  </>;
-  const adminContent = isAdmin && user ? (
-    <NewsletterAdminTabs user={user} region="us-west2" mainLabel="Staff workspace">
-      {staffWorkspace}
-    </NewsletterAdminTabs>
-  ) : staffWorkspace;
-  const cardClass = isStaffMember ? (staffView === "legal" ? " admin-card--wide admin-card--legal" : " admin-card--wide") : "";
+          <div className="admin-booking-actions">
+            <button className="button button-small button-primary" disabled={!!reviewing} onClick={() => void review(booking, "approved")} type="button">Approve</button>
+            <button className="button button-small button-outline" disabled={!!reviewing} onClick={() => void review(booking, "declined")} type="button">Decline</button>
+            {reviewing === key && <small>Saving…</small>}
+          </div>
+        </li>;
+      })}
+    </ul> : <p>No paid bookings are awaiting review.</p>)}
+    <div className="staff-review-status" role="status">{reviewMessage}</div>
+  </section>;
 
-  return <><Header user={user} /><main className="admin-page" id="main-content"><div className={`admin-card${cardClass}`}><Brand /><p className="eyebrow">Staff portal</p><h1>{isStaffMember && staffView === "legal" ? "Legal & compliance" : "Move approvals"}</h1>{!firebaseEnabled ? <p>Firebase configuration is being connected. Staff sign-in will be available shortly.</p> : !user ? <><p>Employees and administrators sign in from the shared account page.</p><a className="button button-primary" href="/login?next=staff">Log in <ArrowUpRight /></a></> : <><p>Signed in as <strong>{user.email ?? "staff member"}</strong>.</p>{!isStaffMember ? <><p>This account does not have staff access. If you are an employee, ask an administrator to add your verified email address.</p><a className="button button-outline" href="/account">Go to my account</a></> : adminContent}<button className="text-button" onClick={() => auth && signOut(auth).then(() => window.location.assign("/"))} type="button">Sign out</button></>}{error && <p className="form-status form-status--dark" role="alert">{error}</p>}<a className="text-link" href="/">Return to the site <ArrowUpRight /></a></div></main><Footer /></>;
+  const activityPanel = <section className="staff-panel" aria-labelledby="staff-activity-heading">
+    <h2 id="staff-activity-heading">{view === "activity" ? "Latest updates" : "Recent activity"}</h2>
+    {alertState === "loading" && <p role="status">Loading recent activity…</p>}
+    {alertState === "error" && <p role="status">We could not load recent staff activity. <button className="text-button" onClick={retryLists} type="button">Try again</button></p>}
+    {alertState === "ready" && (alerts.length ? <ul className="record-list">
+      {alerts.map((alert) => {
+        const quotePath = quotePathForAlert(alert.id);
+        const date = alert.createdAt?.toDate?.();
+        return <li key={alert.id}>
+          <div className="staff-record">
+            {date && <time dateTime={date.toISOString()}>{date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>}
+            <strong>{alert.title ?? "New activity"}</strong>
+            {alert.message && <small>{alert.message}</small>}
+            {quotePath && <StaffQuoteDetails path={quotePath} onEstimate={() => openEstimate(quotePath)} />}
+          </div>
+        </li>;
+      })}
+    </ul> : <p>New quote requests and paid bookings will appear here.</p>)}
+  </section>;
+
+  return <>
+    <a className="skip-link" href="#main-content">Skip to content</a>
+    <Header user={user} leading={<button
+      className="staff-menu-toggle" type="button" aria-label="Open staff menu" aria-haspopup="dialog"
+      aria-controls="staff-menu" aria-expanded={drawerOpen} onClick={() => {
+        drawer.current?.showModal();
+        setDrawerOpen(true);
+      }}
+    ><span className="staff-menu-icon" aria-hidden="true" /></button>} />
+    <dialog className="staff-drawer" id="staff-menu" ref={drawer} aria-labelledby="staff-menu-title"
+      onClose={() => setDrawerOpen(false)} onClick={(event) => {
+        if (event.target !== event.currentTarget) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+          event.currentTarget.close();
+        }
+      }}>
+      <div className="staff-drawer__top">
+        <strong id="staff-menu-title">Staff workspace</strong>
+        <button className="staff-menu-toggle" type="button" onClick={() => drawer.current?.close()} aria-label="Close staff menu">×</button>
+      </div>
+      <nav aria-label="Staff navigation">
+        {(Object.entries(staffSections) as [StaffView, string][]).map(([id, label]) =>
+          (id !== "newsletter" || isAdmin) && <button key={id} type="button"
+            aria-current={view === id ? "page" : undefined} onClick={() => openView(id)}>{id === "overview" ? "Overview" : label}</button>
+        )}
+      </nav>
+      <div className="staff-drawer__account">
+        <p><strong>{isAdmin ? "Administrator" : "Staff"}</strong><small>{user.email}</small></p>
+        <a href="/settings">Account settings</a>
+        <a href="/">View public site <ArrowUpRight /></a>
+      </div>
+    </dialog>
+    <main className="staff-dashboard" id="main-content">
+      <div className="shell staff-dashboard__inner">
+        <div className="staff-heading">
+          <p className="eyebrow">Staff workspace</p>
+          <h1 ref={heading} tabIndex={-1}>{staffSections[view]}</h1>
+        </div>
+        {view === "overview" && <div className="staff-shortcuts">
+          <button className="staff-shortcut staff-shortcut--booking" type="button" onClick={() => openView("bookings")}>
+            {bookingState === "ready" && <strong className="staff-shortcut__count">{bookings.length}</strong>}
+            <strong>Bookings to review</strong>
+            {bookingState !== "ready" && <small>{bookingState === "loading" ? "Loading queue…" : "Queue unavailable"}</small>}
+            <ArrowUpRight />
+          </button>
+          <button className="staff-shortcut" type="button" onClick={() => openView("activity")}>
+            <strong>Quote requests &amp; activity</strong>
+            <small>Open recent requests and contact details</small>
+            <ArrowUpRight />
+          </button>
+          <button className="staff-shortcut" type="button" onClick={() => openView("estimates")}>
+            <strong>Quote worksheets</strong>
+            <small>Resume call notes and export estimates</small>
+            <ArrowUpRight />
+          </button>
+        </div>}
+        {(view === "overview" || view === "bookings" || view === "activity") && (
+          <div className={view === "overview" ? "staff-dashboard__grid" : "staff-dashboard__section"}>
+            {(view === "overview" || view === "bookings") && bookingPanel}
+            {(view === "overview" || view === "activity") && activityPanel}
+          </div>
+        )}
+        {estimatesOpened && <div className="staff-panel staff-tool" hidden={view !== "estimates"}>
+          <Suspense fallback={<p role="status">Loading quote worksheets…</p>}>
+            <StaffEstimates path={estimatePath} open={setEstimatePath} />
+          </Suspense>
+        </div>}
+        {view === "legal" && <div className="staff-panel staff-tool">
+          <Suspense fallback={<p role="status">Loading the compliance checklist…</p>}><LegalChecklist /></Suspense>
+        </div>}
+        {view === "newsletter" && <div className="staff-panel staff-tool"><NewsletterAdmin user={user} region="us-west2" /></div>}
+      </div>
+    </main>
+    <Footer />
+  </>;
 }
 
 function Legal({ user, page }: { user: User | null; page: "terms" | "privacy" }) {

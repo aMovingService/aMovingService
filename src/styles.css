@@ -10,12 +10,16 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html {
+  --site-nav-height: 89px;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--site-nav-height) + 12px);
+}
 
 body {
   min-width: 320px;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: #f8f6f0;
 }
 
@@ -70,11 +74,13 @@ svg { display: block; }
 
 .header-inner {
   display: flex;
-  min-height: 88px;
+  min-height: calc(var(--site-nav-height) - 1px);
   align-items: center;
   justify-content: space-between;
   gap: 28px;
 }
+
+.header-brand { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 18px); }
 
 .brand {
   display: inline-flex;
@@ -632,14 +638,6 @@ h2 {
 .admin-card h1 { margin-bottom: 18px; font-size: clamp(40px, 6vw, 59px); }
 .admin-card p:not(.eyebrow):not(.form-status) { color: rgba(16, 42, 67, 0.73); font-size: 16px; line-height: 1.62; }
 .admin-card .button { margin: 6px 0 25px; }
-.admin-card--wide { width: min(100%, 900px); }
-.admin-card--legal { width: min(100%, 1060px); }
-
-.admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 32px; padding: 6px; border-radius: 12px; background: #e9e5da; }
-.admin-tab-btn { flex: 1 1 200px; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 8px; background: transparent; color: rgba(16, 42, 67, 0.72); font: inherit; font-size: 14px; font-weight: 800; text-align: center; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
-.admin-tab-btn:hover { color: #102a43; }
-.admin-tab-btn.is-active { background: #f8f6f0; color: #102a43; box-shadow: 0 2px 6px rgba(16, 42, 67, 0.09); }
-
 .admin-notice-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; padding: 14px 18px; border-radius: 10px; background: rgba(11, 107, 85, 0.09); border: 1px solid rgba(11, 107, 85, 0.22); color: #0b6b55; font-size: 14px; line-height: 1.5; }
 .admin-notice-banner a { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -733,14 +731,14 @@ h2 {
 .admin-bookings h2 { margin-bottom: 18px; font-size: clamp(29px, 4vw, 42px); }
 .admin-bookings .record-list li { align-items: center; background: #e9e5da; }
 .admin-bookings small { display: block; margin-top: 5px; color: rgba(16, 42, 67, 0.7); }
-.staff-alert-body { width: 100%; min-width: 0; }
 .staff-quote { margin-top: 12px; }
 .staff-quote p { margin-top: 12px; }
 .staff-quote__details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 14px; margin: 14px 0 0; }
 .staff-quote__details dt { font-weight: 700; }
 .staff-quote__details dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-.admin-booking-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-booking-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 8px; }
 .admin-booking-actions .button { margin: 0; }
+.admin-booking-actions .button:disabled { opacity: 0.58; cursor: wait; transform: none; }
 
 .pricing-section { padding: clamp(72px, 9vw, 124px) 0; background: #d9ddcf; }
 .pricing-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(290px, 0.65fr); gap: clamp(48px, 9vw, 150px); align-items: center; }
@@ -793,7 +791,6 @@ h2 {
 .auth-google { width: 100%; margin-top: 18px !important; justify-content: center; }
 .auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 -7px; color: rgba(16, 42, 67, 0.58); font-size: 11px; font-weight: 750; letter-spacing: 0.05em; text-transform: uppercase; }
 .auth-divider::before, .auth-divider::after { flex: 1; height: 1px; background: rgba(16, 42, 67, 0.13); content: ""; }
-.admin-alerts { margin-top: 0; }
 .legal-page { max-width: 850px; padding-top: clamp(52px, 8vw, 90px); padding-bottom: clamp(78px, 10vw, 126px); }
 .legal-page > .eyebrow { margin-top: 42px; }
 .legal-page > h1 { max-width: 730px; margin-bottom: 27px; }
@@ -856,7 +853,8 @@ h2 {
 
 @media (max-width: 620px) {
   .shell { width: min(100% - 36px, 1180px); }
-  .header-inner { min-height: 72px; gap: 12px; }
+  html { --site-nav-height: 73px; }
+  .header-inner { gap: 12px; }
   .brand-mark { width: 30px; height: 30px; font-size: 18px; }
   .brand strong { font-size: 14px; }
   .brand small { font-size: 10px; }
