@@ -20,7 +20,7 @@
   padding: .45rem .6rem;
   max-width: 100%;
 }
-.newsletter-panel button, .newsletter-workspace > .newsletter-actions button {
+.newsletter-panel button {
   font: inherit;
   color: inherit;
   background: transparent;
@@ -30,7 +30,5 @@
   width: fit-content;
 }
 .newsletter-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; }
-.newsletter-workspace > .newsletter-actions { margin-block: .9rem; }
-.newsletter-workspace button[aria-pressed="true"] { font-weight: 700; border-width: 2px; }
 .newsletter-panel button:disabled { opacity: .55; }
 .newsletter-panel [role="alert"] { color: #b14434; }
