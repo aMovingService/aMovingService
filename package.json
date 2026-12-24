@@ -13,7 +13,7 @@
     "@firebase/app": "0.16.8",
     "@firebase/app-check": "0.11.4",
     "@firebase/auth": "1.13.12",
-    "@firebase/firestore": "^4.9.2",
+    "@firebase/firestore": "^4.21.0",
     "@firebase/functions": "^0.14.0",
     "pdfmake": "0.3.16",
     "react": "^19.2.0",
