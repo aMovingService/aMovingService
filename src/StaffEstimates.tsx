@@ -117,8 +117,9 @@ function WorksheetEditor({ path, close }: { path: string; close: () => void }) {
       <details open>
         <summary>Call script</summary>
         <ol>
-          <li>“Hi, this is A Moving Service following up on your move request. Is now a good time to review the details?”</li>
-          <li>“Can we confirm your date and both locations? What are the stairs, elevator, loading, and parking options at each stop?”</li>
+          <li>“Hi, this is A Moving Service following up on your moving help request. Is now a good time to review the details?”</li>
+          <li>“We provide the labor and you provide the truck. What truck or container will you have, and who is driving it?”</li>
+          <li>“Can we confirm your date and where you need help? What are the stairs, elevator, loading, and parking options at each stop?”</li>
           <li>“What large or fragile items are you moving? Do you need packing, materials, or any special handling?”</li>
           <li>“I’ll summarize what’s included and email an estimate. We’ll confirm the final scope and availability with you.”</li>
         </ol>

@@ -29,7 +29,7 @@ export async function downloadEstimate({ quote, draft, reference, email }: Expor
   const displayDate = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
   const moveDate = quote.moveDate ? displayDate.format(new Date(quote.moveDate)) : "To be confirmed";
   const document: TDocumentDefinitions = {
-    info: { title: "A Moving Service | Moving estimate" },
+    info: { title: "A Moving Service | Moving labor estimate" },
     pageSize: "LETTER",
     pageMargins: [52, 49, 52, 54],
     defaultStyle: { font: "Roboto", fontSize: 11, color: "#102a43", lineHeight: 1.3 },
@@ -39,13 +39,13 @@ export async function downloadEstimate({ quote, draft, reference, email }: Expor
     }),
     content: [
       { text: "A MOVING SERVICE", color: "#0b6b55", bold: true, characterSpacing: 1.5 },
-      { text: "Moving estimate", fontSize: 31, bold: true, margin: [0, 12, 0, 8] },
+      { text: "Moving labor estimate", fontSize: 31, bold: true, margin: [0, 12, 0, 8] },
       { text: [`Prepared ${displayDate.format(new Date())}\n`, `Reference ${reference}`], color: "#526579", margin: [0, 0, 0, 24] },
       { text: quote.fullName || "Customer", bold: true, fontSize: 15 },
       { text: [
         `Requested move: ${moveDate}\n`,
-        `Pickup: ${quote.origin || "To be confirmed"}\n`,
-        `Destination: ${quote.destination || "To be confirmed"}`,
+        `Help needed at: ${quote.origin || "To be confirmed"}\n`,
+        `Second stop: ${quote.destination || "To be confirmed"}`,
       ], margin: [0, 6, 0, 21] },
       {
         table: {
@@ -60,7 +60,7 @@ export async function downloadEstimate({ quote, draft, reference, email }: Expor
       },
       { text: "Included work and exclusions", fontSize: 15, bold: true, margin: [0, 0, 0, 5] },
       { text: draft.scope.trim(), margin: [0, 0, 0, 19] },
-      { text: "Labor estimate. Final charges depend on the services and time confirmed for the move. The move date and arrival window are subject to availability.", color: "#526579" },
+      { text: "Labor only: the customer provides the truck and driver, and transportation is not included. Final charges depend on the services and time confirmed for the move. The move date and arrival window are subject to availability.", color: "#526579" },
       { text: "415-214-5474  •  contact@amovingservice.com", color: "#0b6b55", margin: [0, 12, 0, 0] },
     ],
   };
@@ -72,7 +72,7 @@ export async function downloadEstimate({ quote, draft, reference, email }: Expor
   const recipient = quote.email?.trim();
   if (!recipient || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(recipient)) throw new Error("Invalid customer email");
   const boundary = "ams-" + crypto.randomUUID();
-  const draftText = "Hi,\n\nThank you for speaking with A Moving Service. Your moving estimate is attached. Reply to this email or call 415-214-5474 with any questions.\n\nA Moving Service";
+  const draftText = "Hi,\n\nThank you for speaking with A Moving Service. Your moving labor estimate is attached. Reply to this email or call 415-214-5474 with any questions.\n\nA Moving Service";
   const message = [
     `To: ${recipient}`, "Subject: Your A Moving Service estimate",
     "MIME-Version: 1.0", "X-Unsent: 1",

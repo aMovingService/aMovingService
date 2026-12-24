@@ -919,3 +919,6 @@ h2 {
 }
 .estimate-total { color: #0b6b55; }
 .estimate-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.form-grid .form-check { display: flex; align-items: flex-start; gap: 10px; }
+.form-grid .form-check input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; padding: 0; accent-color: #e2a64a; }

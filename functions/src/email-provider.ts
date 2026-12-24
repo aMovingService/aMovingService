@@ -13,6 +13,19 @@ const AWS_REGION = process.env.SES_AWS_REGION || 'us-east-2';
 export const SES_BUSINESS = 'amovingservice';
 const SES_FROM = 'A Moving Service <noreply@amovingservice.com>';
 const SES_REPLY_TO = 'contact@amovingservice.com';
+// Fixed text only: staff emails never carry customer contact or move details.
+export const STAFF_EMAILS = {
+  new_quote: {
+    category: 'staff_quote', subject: 'New quote request',
+    text: 'A customer requested a planning call. Sign in to the staff dashboard at https://amovingservice.com/admin to review it.',
+  },
+  deposit_paid: {
+    category: 'staff_booking', subject: 'Deposit paid: booking needs your approval',
+    text: 'A customer paid a booking deposit and is waiting for you to confirm availability. Sign in to the staff dashboard at https://amovingservice.com/admin to approve or decline it.',
+  },
+} as const;
+export type StaffEmailTemplate = keyof typeof STAFF_EMAILS;
+export const isStaffEmailTemplate = (value: unknown): value is StaffEmailTemplate => typeof value === 'string' && Object.hasOwn(STAFF_EMAILS, value);
 let cachedCredentials: AwsCredentials | null = null;
 let cachedSesClient: SESv2Client | null = null;
 
@@ -49,7 +62,7 @@ function sesClient() {
   return cachedSesClient ??= new SESv2Client({ region: AWS_REGION, credentials: temporaryAwsCredentials, maxAttempts: 1 });
 }
 
-export async function sendSes(id: string, attemptId: string, recipient: string, pilot: boolean) {
+export async function sendSes(id: string, attemptId: string, recipient: string, pilot: boolean, template: StaffEmailTemplate) {
   const configurationSet = process.env.SES_CONFIGURATION_SET;
   if (configurationSet !== 'amovingservice-transactional') throw new Error('SES_CONFIGURATION_SET_MISSING');
   const result = await sesClient().send(new SendEmailCommand({
@@ -59,8 +72,8 @@ export async function sendSes(id: string, attemptId: string, recipient: string, 
     ConfigurationSetName: configurationSet,
     Content: {
       Simple: {
-        Subject: { Data: pilot ? 'TEST — A Moving Service quote alerts' : 'New quote request', Charset: 'UTF-8' },
-        Body: { Text: { Data: pilot ? 'This is a delivery test. No customer quote was created.' : 'A customer requested a planning call. Sign in to the staff dashboard at https://amovingservice.com/admin to review it.', Charset: 'UTF-8' } },
+        Subject: { Data: pilot ? 'TEST — A Moving Service quote alerts' : STAFF_EMAILS[template].subject, Charset: 'UTF-8' },
+        Body: { Text: { Data: pilot ? 'This is a delivery test. No customer quote was created.' : STAFF_EMAILS[template].text, Charset: 'UTF-8' } },
 
       },
     },

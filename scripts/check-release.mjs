@@ -23,7 +23,7 @@ async function get(path, status, mediaType, options = {}) {
 }
 
 const home = await get("/", 200, "text/html");
-assert.match(home.body, /<h1>Start your move with a/i);
+assert.match(home.body, /<h1>You get the truck\./i);
 assert.match(home.body, /\$125\.00\/hour/);
 assert.match(home.body, /\$250\.00/);
 assert.match(home.body, /<link rel="alternate" type="text\/markdown" href="\/llms\.txt"/);
