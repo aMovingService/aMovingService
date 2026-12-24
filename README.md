@@ -76,8 +76,8 @@ token. Service-account credentials must never be committed.
 
 ## Stripe deposits
 
-The pricing policy is $125 per hour, with a $250 two-hour booking deposit.
-The deposit is credited to the final bill and is refundable with 48+ hours'
+The pricing policy is $125 per hour in total for two helpers, with a $250
+two-hour booking deposit. The deposit is credited to the final bill and is refundable with 48+ hours'
 notice.
 
 The booking flow creates a fixed-price $250 Stripe Checkout Session on the

@@ -1,6 +1,6 @@
 # A Moving Service
 
-> Labor-only moving help (loading, unloading, and packing) in the San Francisco Bay Area. Customers provide the truck and driver; A Moving Service does not transport belongings. Starting rate of $125/hour with a $250 two-hour booking deposit credited toward the final bill.
+> Labor-only moving help (loading, unloading, and packing) in the San Francisco Bay Area. Customers provide the truck and driver; A Moving Service does not transport belongings. Starting rate of $125/hour total for two helpers, with a $250 two-hour booking deposit credited toward the final bill.
 
 ## Key Information
 - **Website:** https://amovingservice.com/
@@ -8,7 +8,7 @@
 - **Email:** contact@amovingservice.com
 - **Service Area:** San Francisco Bay Area
 - **Service:** Labor only. The customer arranges the truck or container and its driver.
-- **Starting Rate:** $125.00/hour (two-hour minimum)
+- **Starting Rate:** $125.00/hour total for two helpers (two-hour minimum)
 - **Booking Deposit:** $250.00 via Stripe Checkout, credited to the final labor bill and fully refundable with 48+ hours' notice
 
 ## Core Pages

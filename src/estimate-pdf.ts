@@ -52,7 +52,7 @@ export async function downloadEstimate({ quote, draft, reference, email }: Expor
           widths: ["*", "auto"],
           body: [
             [{ text: "Estimated labor", bold: true }, { text: pricing.total, bold: true, alignment: "right" }],
-            [`${pricing.hours} hours × ${pricing.rate} per hour`, ""],
+            [`${pricing.hours} hours × ${pricing.rate} per hour for two helpers`, ""],
             ["Booking deposit credited toward final bill", { text: pricing.deposit, alignment: "right" }],
           ],
         },
