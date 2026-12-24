@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { FieldPath, getFirestore } from 'firebase-admin/firestore';
 import Stripe from 'stripe';
@@ -25,6 +25,7 @@ function fixture() {
     bookingId,
     sessionId,
     booking,
+    email: db.doc(`emailOutbox/${createHash('sha256').update(`customers/${uid}/bookingRequests/${bookingId}`).digest('hex')}`),
     notification: db.doc(`staffNotifications/${notificationId}`),
     notifications: db.collection('staffNotifications').orderBy(FieldPath.documentId())
       .startAt(notificationId).endAt(notificationId + '\uf8ff'),
@@ -71,6 +72,8 @@ test('concurrent payment notifications create one alert and preserve staff appro
   const alert = await booking.notification.get();
   assert.equal(alert.get('title'), 'Deposit paid — availability review needed');
   assert.equal((await booking.notifications.get()).size, 1);
+  const email = await booking.email.get();
+  assert.deepEqual([email.get('template'), email.get('to'), email.get('status')], ['deposit_paid', 'contact@amovingservice.com', 'pending']);
 
   await reviewBookingAvailability.run({
     auth: { uid: 'synthetic-staff', token: { email: 'staff@example.test', email_verified: true, staff: true } },
@@ -88,6 +91,7 @@ test('concurrent payment notifications create one alert and preserve staff appro
   assert.ok(afterRetries.updateTime.isEqual(approved.updateTime));
   assert.equal((await booking.notifications.get()).size, 1);
   assert.ok((await booking.notification.get()).updateTime.isEqual(alert.updateTime));
+  assert.ok((await booking.email.get()).updateTime.isEqual(email.updateTime));
 });
 
 test('delayed payment can complete after a failure and preserves a staff decline', async () => {
@@ -98,6 +102,7 @@ test('delayed payment can complete after a failure and preserves a staff decline
 
   await deliver(checkoutEvent(booking, 'async_payment_failed', 'unpaid'));
   assert.equal((await booking.booking.get()).get('paymentStatus'), 'failed');
+  assert.equal((await booking.email.get()).exists, false);
   const payment = checkoutEvent(booking, 'async_payment_succeeded', 'paid');
   await deliver(payment);
   assert.equal((await booking.booking.get()).get('status'), 'pending_availability_approval');

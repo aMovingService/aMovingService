@@ -9,7 +9,7 @@ try {
   const staticPage = await browser.newPage({ javaScriptEnabled: false });
   await staticPage.goto(base.href);
   assert.match(await staticPage.locator("main").innerText(), /\$125\.00\/hour/);
-  assert.equal(await staticPage.getByRole("link", { name: "Book a move", exact: true }).count() > 0, true);
+  assert.equal(await staticPage.getByRole("link", { name: "Book moving help", exact: true }).count() > 0, true);
 
   const page = await browser.newPage();
   // The emulator smoke test checks UI only. Block all off-origin requests.
@@ -17,9 +17,9 @@ try {
     new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort(),
   );
   await page.goto(base.href);
-  await page.getByRole("main").getByRole("link", { name: "Book a move", exact: true }).first().click();
+  await page.getByRole("main").getByRole("link", { name: "Book moving help", exact: true }).first().click();
   await page.waitForURL(new URL("/book", base).href);
-  await page.getByRole("heading", { name: "Reserve your starting time." }).waitFor();
+  await page.getByRole("heading", { name: "Reserve your moving help." }).waitFor();
   await page.getByRole("button", { name: /Continue to .*payment/ }).waitFor();
   await page.goto(new URL("/admin", base).href);
   await page.getByText("Employees and administrators sign in from the shared account page.").waitFor();

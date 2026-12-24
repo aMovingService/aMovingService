@@ -293,8 +293,8 @@ export const createCheckoutSession = onCall(
             price_data: {
               currency: "usd",
               product_data: {
-                name: "Two-hour moving deposit",
-                description: "$125/hour with a two-hour minimum. Deposit is credited to the final bill."
+                name: "Two-hour moving labor deposit",
+                description: "Labor only at $125/hour with a two-hour minimum. You provide the truck and driver. Deposit is credited to the final bill."
               },
               unit_amount: DEPOSIT_CENTS
             },
@@ -401,6 +401,12 @@ export const stripeWebhook = onRequest(
           "Deposit paid — availability review needed",
           "A paid booking is awaiting your availability decision."
         ));
+        // Always queued: the email worker holds it while staff email is switched off.
+        const queuedAt = FieldValue.serverTimestamp();
+        transaction.set(db.collection("emailOutbox").doc(createHash("sha256").update(reference.path).digest("hex")), {
+          business: "amovingservice", category: "staff_booking", template: "deposit_paid",
+          to: "contact@amovingservice.com", status: "pending", createdAt: queuedAt, nextAttemptAt: queuedAt
+        });
       }
     });
 

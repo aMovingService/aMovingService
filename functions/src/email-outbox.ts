@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { FieldValue, Timestamp, type DocumentData } from 'firebase-admin/firestore';
 import { getFirestore as adminDb } from 'firebase-admin/firestore';
-import { safeTransientEmailError, sendSes, SES_BUSINESS } from './email-provider.js';
+import { isStaffEmailTemplate, safeTransientEmailError, sendSes, SES_BUSINESS, STAFF_EMAILS } from './email-provider.js';
 
 export const SES_SETTINGS_PATH = 'emailDeliveryControls/settings';
 const SES_USAGE_PATH = 'emailDeliveryControls/aws-us-east-2';
@@ -41,8 +41,8 @@ export async function deliverEmail(id: string, pilot = false, send = sendSes) {
     const provider = 'ses';
     if (!pilot && process.env.STAFF_QUOTE_EMAIL_ENABLED !== 'true') return { state: 'paused' };
     const recipients = pilot ? ['success@simulator.amazonses.com', 'bounce@simulator.amazonses.com', 'complaint@simulator.amazonses.com', 'contact@amovingservice.com'] : ['contact@amovingservice.com'];
-    if (data.business !== SES_BUSINESS || data.category !== 'staff_quote' || data.template !== 'new_quote' || !recipients.includes(data.to)) {
-      tx.update(ref, {status: 'needs_review', failureCode: 'INVALID_QUOTE_ALERT'});
+    if (data.business !== SES_BUSINESS || !isStaffEmailTemplate(data.template) || data.category !== STAFF_EMAILS[data.template].category || !recipients.includes(data.to)) {
+      tx.update(ref, {status: 'needs_review', failureCode: 'INVALID_STAFF_ALERT'});
       return {state: 'needs_review'};
     }
     const suppression = await tx.get(db.doc(`emailSuppressions/${emailRecipientId(data.to || '')}`));
@@ -76,7 +76,7 @@ export async function deliverEmail(id: string, pilot = false, send = sendSes) {
   let failureCode = '';
   let retry = false;
   try {
-    result = await send(id, attemptId, claim.data.to, pilot);
+    result = await send(id, attemptId, claim.data.to, pilot, claim.data.template);
   } catch (error) {
     const throttled = safeTransientEmailError(error);
     retry = throttled && claim.attempts < MAX_AUTOMATIC_ATTEMPTS;

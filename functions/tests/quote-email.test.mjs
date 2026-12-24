@@ -53,6 +53,20 @@ test('throttling retries with backoff; ambiguous send stops for review', async (
   await ref.update({nextAttemptAt:Timestamp.fromMillis(0)}); await resetQuota();
   assert.equal(await deliverEmail(ref.id,false,async()=>{throw new Error('timeout')}),'needs_review');
 });
+test('deposit alert sends its own template once; unknown templates stop for review', async () => {
+  await resetQuota();
+  const ref=db.doc('emailOutbox/'+'d'.repeat(64));
+  await ref.create({business:'amovingservice',category:'staff_booking',template:'deposit_paid',to,status:'pending',nextAttemptAt:Timestamp.fromMillis(0)});
+  const sent=[];
+  const send=async(id,attemptId,recipient,pilot,template)=>{sent.push([recipient,pilot,template]);return {status:'accepted',providerMessageId:'provider-id'};};
+  assert.equal(await deliverEmail(ref.id,false,send),'accepted');
+  assert.equal(await deliverEmail(ref.id,false,send),'accepted');
+  assert.deepEqual(sent,[[to,false,'deposit_paid']]);
+  for (const fields of [{template:'constructor'},{template:'new_quote'}]) {
+    await ref.update({status:'pending',...fields});
+    assert.equal(await deliverEmail(ref.id,false,async()=>assert.fail()),'needs_review');
+  }
+});
 test('hard bounce suppresses the next quote; unsigned SNS input rejected',async () => {
   await resetQuota(); const ref=await quote('bounce');
   await deliverEmail(ref.id,false,async()=>({status:'accepted',providerMessageId:'provider-id'}));
