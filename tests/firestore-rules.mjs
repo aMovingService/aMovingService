@@ -78,7 +78,7 @@ try {
 
   for (const mutation of [
     { hourlyRateCents: 1 }, { depositCents: 0 }, { paymentStatus: "paid" },
-    { stripePaymentIntentId: "test" }, { arrivalWindow: "overnight" }, { details: {} },
+    { refundStatus: "queued" }, { stripePaymentIntentId: "test" }, { arrivalWindow: "overnight" }, { details: {} },
   ]) {
     await assert.rejects(setDoc(doc(owner, bookingDraftPath + "-invalid-" + variant++), { ...booking, ...mutation }), denied);
   }
@@ -91,6 +91,11 @@ try {
   await assert.rejects(updateDoc(doc(owner, customerPath), { staff: true, updatedAt: serverTimestamp() }), denied);
   await assert.rejects(setDoc(doc(owner, "staffNotifications/test"), { title: "test" }), denied);
   await assert.rejects(getDocs(collectionGroup(owner, "staffNotifications")), denied);
+  for (const db of [owner, staff]) {
+    await assert.rejects(getDoc(doc(db, "bookingRefunds/pi_demo")), denied);
+    await assert.rejects(setDoc(doc(db, "bookingRefunds/pi_demo"), { state: "queued" }), denied);
+    await assert.rejects(updateDoc(doc(db, bookingDraftPath), { refundStatus: "succeeded" }), denied);
+  }
   await assert.rejects(getDoc(doc(owner, "quoteAlertThrottle/" + uid)), denied);
   await assert.rejects(setDoc(doc(owner, "quoteAlertThrottle/" + uid), { alerted: {} }), denied);
 
