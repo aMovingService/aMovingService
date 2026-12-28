@@ -78,7 +78,8 @@ token. Service-account credentials must never be committed.
 
 The pricing policy is $125 per hour in total for two helpers, with a $250
 two-hour booking deposit. The deposit is credited to the final bill and is refundable with 48+ hours'
-notice.
+notice for customer cancellations. A staff decline for lack of availability
+returns the entire deposit, regardless of the requested move date.
 
 The booking flow creates a fixed-price $250 Stripe Checkout Session on the
 server after the customer has verified their email. Its Stripe metadata contains
@@ -96,6 +97,33 @@ deployed function URL, and then set the endpoint's signing secret. The webhook
 endpoint must receive `checkout.session.completed`,
 `checkout.session.async_payment_succeeded`,
 `checkout.session.async_payment_failed`, and `checkout.session.expired` events.
+Also subscribe the same endpoint to `refund.created`, `refund.updated`,
+`refund.failed`, `charge.refunded` and `charge.refund.updated`.
+
+### Availability refunds
+
+Deploy `stripeWebhook` and `processBookingRefunds` first, then
+`reviewBookingAvailability`, then Hosting. Check the Stripe key has permission
+to read PaymentIntents and list and create refunds. Verify the scheduled job
+and sandbox payment before enabling production. An old staff tab must refresh
+before declining. No backfill is performed.
+
+The callable atomically records a confirmed decline and a server-only
+`bookingRefunds/{paymentIntentId}` job. The worker checks due jobs every five
+minutes, verifies the payment and lists existing refunds before submitting a
+full refund with a stable idempotency key. Pending refunds are checked every
+30 minutes. Signed events reschedule existing jobs for verification, never
+create jobs. Unrelated payments and historical declines stay untouched.
+
+Check **Open deposit refunds** on the staff bookings page. For an exception,
+find the PaymentIntent in Stripe by the displayed booking ID in metadata.
+Verify the charge, customer and all refunds before acting. Partial, failed,
+ambiguous or mismatched refunds require review. After five consecutive errors
+the worker stops automatic submission. Resolve in Stripe and verify the signed
+refund event reaches the webhook. A single successful full refund clears the
+alert on the next check. Multiple refunds require manual reconciliation.
+To pause automated submissions, pause the scheduler and review outstanding
+jobs before resuming. Reverting Hosting alone does not stop queued jobs.
 
 The Function runs in `us-west2`; its production webhook URL is:
 

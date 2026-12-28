@@ -9,7 +9,7 @@
 - **Service Area:** San Francisco Bay Area
 - **Service:** Labor only. The customer arranges the truck or container and its driver.
 - **Starting Rate:** $125.00/hour total for two helpers (two-hour minimum)
-- **Booking Deposit:** $250.00 via Stripe Checkout, credited to the final labor bill and fully refundable with 48+ hours' notice
+- **Booking Deposit:** $250.00 via Stripe Checkout, credited to the final labor bill and fully refundable if staff decline for lack of availability or if the customer cancels with at least 48 hours' notice
 
 ## Core Pages
 - [Home & Pricing Overview](https://amovingservice.com/): Transparent $125/hour rate, how booking works, and frequently asked questions.

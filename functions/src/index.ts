@@ -6,20 +6,21 @@ import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { createHash } from "node:crypto";
 import Stripe from "stripe";
+import { onSchedule } from "firebase-functions/v2/scheduler";
+import { DEPOSIT_CENTS, processDueRefunds, queueRefund, wakeRefund } from "./booking-refunds.js";
 
 initializeApp();
 
 const REGION = "us-west2";
 const SITE_URL = "https://amovingservice.com";
 const HOURLY_RATE_CENTS = 12_500;
-const DEPOSIT_CENTS = 25_000;
 const INITIAL_ADMIN_EMAIL = "w3develops@gmail.com";
 const stripeSecret = defineSecret("STRIPE_SECRET_KEY");
 const stripeWebhookSecret = defineSecret("STRIPE_WEBHOOK_SECRET");
 const db = getFirestore();
 
 type CheckoutInput = { bookingId?: unknown };
-type ReviewInput = { uid?: unknown; bookingId?: unknown; decision?: unknown };
+type ReviewInput = { uid?: unknown; bookingId?: unknown; decision?: unknown; confirmRefund?: unknown };
 type AccountRole = "admin" | "employee" | "customer";
 
 function stripeClient(secret: string) {
@@ -220,21 +221,41 @@ export const reviewBookingAvailability = onCall({ region: REGION }, async (reque
     throw new HttpsError("invalid-argument", "A valid booking and availability decision are required.");
   }
 
+  const reviewer = request.auth.uid;
   const reference = bookingRef(uid, bookingId);
-  const snapshot = await reference.get();
-  if (!snapshot.exists || snapshot.data()?.status !== "pending_availability_approval") {
-    throw new HttpsError("failed-precondition", "Only paid bookings awaiting approval can be reviewed.");
+  const decline = decision === "declined";
+  if (decline && request.data.confirmRefund !== true) {
+    throw new HttpsError("failed-precondition", "Refresh the staff page and confirm the $250 refund.");
   }
-
-  await reference.update({
-    status: decision === "approved" ? "confirmed" : "availability_declined",
-    availabilityDecision: decision,
-    availabilityReviewedByUid: request.auth.uid,
-    availabilityReviewedAt: FieldValue.serverTimestamp(),
-    updatedAt: FieldValue.serverTimestamp()
+  const status = decline ? "availability_declined" : "confirmed";
+  return db.runTransaction(async tx => {
+    const snapshot = await tx.get(reference);
+    const booking = snapshot.data();
+    if (booking?.ownerUid === uid && booking.status === status && booking.availabilityDecision === decision &&
+        (!decline || booking.refundStatus)) {
+      return { status, refundStatus: booking.refundStatus ?? null };
+    }
+    if (!booking || booking.ownerUid !== uid || booking.status !== "pending_availability_approval" ||
+        booking.paymentStatus !== "paid" || booking.refundStatus) {
+      throw new HttpsError("failed-precondition", "Only paid bookings awaiting approval can be reviewed.");
+    }
+    if (decline) queueRefund(tx, snapshot);
+    tx.update(reference, {
+      status, availabilityDecision: decision,
+      availabilityReviewedByUid: reviewer,
+      availabilityReviewedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+      ...(decline ? { refundStatus: "queued" } : {})
+    });
+    return { status, refundStatus: decline ? "queued" : null };
   });
+});
 
-  return { status: decision === "approved" ? "confirmed" : "availability_declined" };
+export const processBookingRefunds = onSchedule({
+  region: REGION, schedule: "every 5 minutes", maxInstances: 1,
+  timeoutSeconds: 240, secrets: [stripeSecret]
+}, async () => {
+  await processDueRefunds(db, new Stripe(stripeSecret.value(), { timeout: 10_000, maxNetworkRetries: 0 }));
 });
 
 export const createCheckoutSession = onCall(
@@ -342,6 +363,11 @@ export const stripeWebhook = onRequest(
       );
     } catch {
       response.status(400).send("Invalid Stripe signature");
+      return;
+    }
+
+    if (await wakeRefund(db, event)) {
+      response.status(200).send("OK");
       return;
     }
 

@@ -57,6 +57,11 @@
 .staff-record time,
 .staff-record small { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .staff-record .staff-payment { width: fit-content; margin-top: 3px; padding: 3px 8px; border-radius: 8px; background: #dcece1; text-transform: none; }
+.staff-refunds { margin-top: 24px; border-top: 1px solid #dadbd4; }
+.staff-refunds h3 { margin: 20px 0 12px; font-size: 20px; }
+.staff-refunds .record-list > li { background: #fff3d8; }
+.staff-panel .admin-booking-actions { max-width: 100%; }
+.staff-panel .record-list > li { flex-wrap: wrap; }
 .staff-review-status:not(:empty) { margin-top: 12px; font-weight: 650; }
 .staff-quote__details { font-size: 14px; }
 .staff-quote__details + .button { margin-top: 12px; }
@@ -135,5 +140,4 @@
   .staff-shortcut--booking small { grid-column: 1 / -1; }
   .staff-shortcut__count { font-size: 25px; }
   .staff-shortcut .icon { top: 14px; right: 14px; }
-  .staff-panel > .record-list > li { flex-wrap: wrap; }
 }
