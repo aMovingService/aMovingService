@@ -257,6 +257,14 @@ test('signed refund events reconcile pending refunds without trusting stale even
   await f.work();
   await processRefund(pending, f.client);
   assert.equal((await f.booking.get()).get('refundStatus'), 'succeeded');
+  f.refund.status = 'failed';
+  await deliver({ id: 'evt_failure_' + f.bookingId, type: 'refund.failed', data: { object: f.refund } });
+  await f.work();
+  const failed = await f.booking.get();
+  assert.equal(failed.get('refundStatus'), 'needs_review');
+  assert.equal(failed.get('paymentStatus'), 'refund_unverified');
+  assert.equal(failed.get('refundedAt'), undefined);
+  assert.equal((await f.alert.get()).get('refundOpen'), true);
   assert.equal(f.calls.length, 1);
 });
 

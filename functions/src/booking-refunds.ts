@@ -132,7 +132,11 @@ export async function processRefund(job: DocumentSnapshot, stripe: RefundClient)
     tx.update(booking, {
       refundStatus: state, updatedAt: FieldValue.serverTimestamp(),
       ...(refundId ? { stripeRefundId: refundId } : {}),
-      ...(state === "succeeded" ? { paymentStatus: "refunded", refundedAt: FieldValue.serverTimestamp() } : {})
+      ...(state === "succeeded"
+        ? { paymentStatus: "refunded", refundedAt: FieldValue.serverTimestamp() }
+        : move.get("paymentStatus") === "refunded"
+          ? { paymentStatus: "refund_unverified", refundedAt: FieldValue.delete() }
+          : {})
     });
   });
 }

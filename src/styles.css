@@ -817,7 +817,7 @@ h2 {
 .settings-card dd { margin: 0; color: #102a43; font-weight: 700; }
 
 .account-page { padding-top: clamp(55px, 8vw, 105px); padding-bottom: clamp(76px, 10vw, 138px); }
-.account-heading { max-width: 750px; }
+.account-heading { max-width: 750px; overflow-wrap: anywhere; }
 .account-heading h1 { margin-bottom: 21px; font-size: clamp(45px, 6vw, 74px); }
 .account-heading > p:not(.eyebrow):not(.account-success) { color: rgba(16, 42, 67, 0.72); font-size: 16px; }
 .verification-note { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 23px; padding: 16px; border: 1px solid rgba(11, 107, 85, 0.28); border-radius: 10px; background: #e3eee9; color: #0b6b55; font-size: 14px; }
