@@ -29,7 +29,7 @@ function fixture() {
     notification: db.doc(`staffNotifications/${notificationId}`),
     notifications: db.collection('staffNotifications').orderBy(FieldPath.documentId())
       .startAt(notificationId).endAt(notificationId + '\uf8ff'),
-    create: () => booking.create({ ownerUid: uid, status: 'awaiting_payment', paymentStatus: 'unpaid', checkoutSessionId: sessionId }),
+    create: () => booking.create({ ownerUid: uid, depositCents: 25000, status: 'awaiting_payment', paymentStatus: 'unpaid', checkoutSessionId: sessionId }),
   };
 }
 
@@ -109,7 +109,7 @@ test('delayed payment can complete after a failure and preserves a staff decline
 
   await reviewBookingAvailability.run({
     auth: { uid: 'synthetic-staff', token: { email: 'staff@example.test', email_verified: true, staff: true } },
-    data: { uid, bookingId: booking.bookingId, decision: 'declined' },
+    data: { uid, bookingId: booking.bookingId, decision: 'declined', confirmRefund: true },
   });
   await deliver(payment);
   const final = await booking.booking.get();
